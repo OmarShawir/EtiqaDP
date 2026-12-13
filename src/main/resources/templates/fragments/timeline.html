@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Timeline step (DESIGN.md A6). Wrap the steps in <ul class="ed-timeline">.
+     state: 'done', 'current', 'failed' or '' (future). detail may be null.
+     <li th:replace="~{fragments/timeline :: step('Submitted', '7 Dec 2026, 09:14', 'done')}"></li> */-->
+<li th:fragment="step(label, detail, state)" th:classappend="${state}">
+  <strong th:text="${label}">Step</strong>
+  <div class="small text-muted" th:if="${detail != null and !#strings.isEmpty(detail)}" th:text="${detail}">Date and actor</div>
+</li>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Confirm modal for every money or destructive action.
+  1) put the modal anywhere on the page:
+     <div th:replace="~{fragments/confirm :: modal('approveModal', 'Approve RM 200.00?', 'The wallet of Aisha will be credited once.', '/officer/approvals/12/approve', 'Approve', false)}"></div>
+  2) open it from a button:
+     <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#approveModal">Approve</button>
+  danger = true makes the confirm button red. Posts with the CSRF token automatically. */-->
+<div th:fragment="modal(id, title, body, action, label, danger)" class="modal fade" th:id="${id}" tabindex="-1"
+     th:attr="aria-labelledby=${id} + 'Title'" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content ed-modal" th:action="@{${action}}" method="post" data-ed-confirm>
+      <div class="modal-header border-0">
+        <h2 class="modal-title h4" th:id="${id} + 'Title'" th:text="${title}">Confirm?</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body pt-0" th:text="${body}">Details.</div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" autofocus>Cancel</button>
+        <button type="submit" class="btn" th:classappend="${danger} ? 'btn-danger' : 'btn-primary'" th:text="${label}">Confirm</button>
+      </div>
+    </form>
+  </div>
+</div>
+</body>
+</html>
