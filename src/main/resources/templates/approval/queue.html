@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Review queue', ~{::#page})}">
+<head><title>Review queue</title></head><body><div id="page">
+  <div class="ed-page-header"><div><div class="ed-breadcrumb">Officer / Approvals</div><h1>Review queue</h1><p class="text-muted mb-0">Review payouts submitted by other officers. The creator cannot approve their own payout.</p></div><a th:href="@{/officer/approvals/history}">Approval history</a></div>
+  <div class="card"><div class="table-responsive" th:if="${!#lists.isEmpty(payouts)}"><table class="table"><thead><tr><th>Reference</th><th>Customer</th><th>Type</th><th class="text-end">Amount</th><th>Submitted by</th><th>Submitted at</th><th></th></tr></thead><tbody>
+    <tr th:each="p : ${payouts}"><td th:text="${p.reference}">PAYOUT-1042</td><td th:text="${p.customer}">Aisha Rahman</td><td th:text="${p.type}">Cashback</td><td class="text-end"><span th:replace="~{fragments/money :: amount(${p.amount})}"></span></td><td th:text="${p.createdBy}">Farid Officer One</td><td th:text="${p.submittedAt}">Date</td><td><a class="btn btn-sm btn-dark" th:href="@{/officer/approvals/{id}(id=${p.id})}">Review</a></td></tr>
+  </tbody></table></div><div class="card-body" th:if="${#lists.isEmpty(payouts)}"><div th:replace="~{fragments/empty :: block('bi-clipboard-check', 'Nothing is waiting for your review', 'Payouts submitted by another officer will appear here.')}"/></div></div>
+</div></body></html>
