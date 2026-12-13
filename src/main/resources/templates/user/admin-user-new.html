@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Create staff', ~{::#page})}">
+<head><title>Create staff</title></head>
+<body>
+<div id="page">
+  <!--/* PG-15 Create staff (M1) */-->
+  <div class="ed-page-header"><div>
+    <div class="ed-breadcrumb"><a th:href="@{/admin/users}">Users</a> / Create staff</div>
+    <h1>Create staff account</h1>
+  </div></div>
+
+  <div class="card" style="max-width:640px"><div class="card-body">
+    <form th:action="@{/admin/users}" th:object="${form}" method="post" novalidate data-ed-once>
+      <div th:replace="~{fragments/field :: textField('name', 'Full name (required)', 'text', null)}"></div>
+      <div th:replace="~{fragments/field :: textField('email', 'Email (required)', 'email', 'The staff member logs in with this email.')}"></div>
+      <fieldset class="mb-3">
+        <legend class="form-label fw-bold fs-6">Role (required)</legend>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" th:field="*{role}" value="OFFICER" id="roleOfficer">
+          <label class="form-check-label" for="roleOfficer">Officer: creates and approves payouts</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" th:field="*{role}" value="ADMIN" id="roleAdmin">
+          <label class="form-check-label" for="roleAdmin">Admin: manages users, products and causes</label>
+        </div>
+        <div class="ed-field-error" th:if="${#fields.hasErrors('role')}" role="alert">
+          <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i> <span th:errors="*{role}">Error</span>
+        </div>
+      </fieldset>
+      <p class="small text-muted">A temporary password is generated and shown once on the next page.</p>
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">Create account</button>
+        <a class="btn btn-outline-dark" th:href="@{/admin/users}">Cancel</a>
+      </div>
+    </form>
+  </div></div>
+</div>
+</body>
+</html>
