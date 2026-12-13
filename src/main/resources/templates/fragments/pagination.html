@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Spring Data Page + the list URL (without ?page).  Filters: pass them as extra query params in baseUrl, e.g. '/officer/payouts?status=APPROVED'
+     <div th:replace="~{fragments/pagination :: bar(${page}, '/officer/payouts')}"></div> */-->
+<nav th:fragment="bar(page, baseUrl)" th:if="${page.totalPages > 1}" class="ed-pagination" aria-label="Pages">
+  <p class="small text-muted mb-2"
+     th:text="'Showing ' + (${page.number} * ${page.size} + 1) + '–' + (${page.number} * ${page.size} + ${page.numberOfElements}) + ' of ' + ${page.totalElements}">Showing 1–20 of 132</p>
+  <ul class="pagination mb-0">
+    <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+      <a class="page-link" th:href="@{${baseUrl}(page=${page.number - 1})}">Previous</a>
+    </li>
+    <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+        th:if="${i >= page.number - 3 and i <= page.number + 3}"
+        th:classappend="${i == page.number} ? 'active'">
+      <a class="page-link" th:href="@{${baseUrl}(page=${i})}" th:text="${i + 1}"
+         th:attr="aria-current=${i == page.number ? 'page' : null}">1</a>
+    </li>
+    <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+      <a class="page-link" th:href="@{${baseUrl}(page=${page.number + 1})}">Next</a>
+    </li>
+  </ul>
+</nav>
+</body>
+</html>

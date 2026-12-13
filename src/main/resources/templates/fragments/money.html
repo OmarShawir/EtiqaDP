@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* RM 1,234.50  ->  <span th:replace="~{fragments/money :: amount(${wallet.balance})}"></span> */-->
+<span th:fragment="amount(value)" class="money"
+      th:utext="'RM&nbsp;' + ${#numbers.formatDecimal(value, 1, 'COMMA', 2, 'POINT')}">RM&nbsp;0.00</span>
+
+<!--/* +RM 100.00 green / -RM 100.00 red.  direction is the string CREDIT or DEBIT */-->
+<span th:fragment="signed(value, direction)" class="money"
+      th:classappend="${direction == 'CREDIT'} ? 'money-credit' : 'money-debit'"
+      th:utext="(${direction == 'CREDIT'} ? '+' : '&minus;') + 'RM&nbsp;' + ${#numbers.formatDecimal(value, 1, 'COMMA', 2, 'POINT')}">+RM&nbsp;0.00</span>
+</body>
+</html>

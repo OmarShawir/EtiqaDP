@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Home', ~{::#page})}">
+<head><title>Home</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header"><div><h1>Hello, <span th:text="${currentUserName}">name</span></h1></div></div>
+  <div class="card mb-4"><div class="card-body">
+    <div class="stat-label">Available balance</div>
+    <div class="display-number"><span th:replace="~{fragments/money :: amount(${balance})}"></span></div>
+  </div></div>
+  <!-- TODO PG-04 (Hosam): quick actions, upcoming renewals, recent notifications, recent activity -->
+  <div th:replace="~{fragments/empty :: block(&apos;bi-house&apos;, &apos;Customer home&apos;, &apos;Placeholder: Hosam builds PG-04 here.&apos;)}"></div>
+</div>
+</body>
+</html>

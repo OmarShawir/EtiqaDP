@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Use INSIDE a form that has th:object. Shows label, input, error text.
+     <div th:replace="~{fragments/field :: textField('email', 'Email', 'email', null)}"></div>
+     type: text | email | password | tel | number.  help: small grey text, or null. */-->
+<div th:fragment="textField(name, label, type, help)" class="mb-3">
+  <label class="form-label fw-bold" th:for="${name}" th:text="${label}">Label</label>
+  <div class="form-text mt-0 mb-1" th:if="${help != null}" th:text="${help}" th:id="${name} + '-help'">Help</div>
+  <input class="form-control ed-input" th:type="${type}" th:field="*{__${name}__}"
+         th:classappend="${#fields.hasErrors(name)} ? 'is-invalid'"
+         th:attr="aria-describedby=${#fields.hasErrors(name) ? name + '-error' : null}">
+  <div class="ed-field-error" th:if="${#fields.hasErrors(name)}" th:id="${name} + '-error'" role="alert">
+    <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+    <span th:errors="*{__${name}__}">Error</span>
+  </div>
+</div>
+
+<!--/* Money input with a fixed RM prefix */-->
+<div th:fragment="moneyField(name, label, help)" class="mb-3">
+  <label class="form-label fw-bold" th:for="${name}" th:text="${label}">Amount</label>
+  <div class="form-text mt-0 mb-1" th:if="${help != null}" th:text="${help}">Help</div>
+  <div class="input-group">
+    <span class="input-group-text">RM</span>
+    <input class="form-control ed-input" inputmode="decimal" th:field="*{__${name}__}"
+           th:classappend="${#fields.hasErrors(name)} ? 'is-invalid'">
+  </div>
+  <div class="ed-field-error" th:if="${#fields.hasErrors(name)}" role="alert">
+    <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+    <span th:errors="*{__${name}__}">Error</span>
+  </div>
+</div>
+</body>
+</html>
