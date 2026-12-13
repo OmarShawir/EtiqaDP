@@ -10,6 +10,11 @@ document.addEventListener('DOMContentLoaded', () => {
         '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>');
     });
   });
+  // Clickable table rows: <tr data-href="/x/1">. Each row also keeps a real "View" link for keyboard users.
+  document.querySelectorAll('tr[data-href]').forEach(row => row.addEventListener('click', e => {
+    if (e.target.closest('a, button, input, select, textarea, label')) return;
+    window.location.href = row.dataset.href;
+  }));
   // Copy buttons: <button data-ed-copy="text">
   document.querySelectorAll('[data-ed-copy]').forEach(b => b.addEventListener('click', () => {
     navigator.clipboard && navigator.clipboard.writeText(b.dataset.edCopy);

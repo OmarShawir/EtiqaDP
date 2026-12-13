@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(${product.name}, ~{::#page})}">
+<head><title>Product</title></head>
+<body>
+<div id="page">
+  <!--/* PG-21 Product details (M2) */-->
+  <div class="ed-page-header"><div>
+    <div class="ed-breadcrumb"><a th:href="@{/customer/products}">Products</a> / Details</div>
+    <h1 th:text="${product.name}">Product</h1>
+  </div></div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card"><div class="card-body">
+        <span class="ed-badge ed-badge--draft mb-3" th:text="${product.type.label}">Insurance</span>
+        <p class="lead" th:text="${product.description}">Description</p>
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-muted fw-normal">Premium</dt>
+          <dd class="col-sm-8"><span class="stat-value"><span th:replace="~{fragments/money :: amount(${product.premium})}"></span></span> <span class="text-muted">/ year</span></dd>
+          <dt class="col-sm-4 text-muted fw-normal">Term</dt>
+          <dd class="col-sm-8" th:text="${product.termMonths} + ' months'">12 months</dd>
+          <dt class="col-sm-4 text-muted fw-normal">Type</dt>
+          <dd class="col-sm-8 mb-0" th:text="${product.type.label}">Insurance</dd>
+        </dl>
+      </div></div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card"><div class="card-body">
+        <th:block th:if="${ownedPolicy == null}">
+          <h2 class="h5">Buy this product</h2>
+          <a class="btn btn-primary w-100" th:href="@{/customer/reinvest/new(productId=${product.id})}">Buy</a>
+        </th:block>
+        <th:block th:unless="${ownedPolicy == null}">
+          <h2 class="h5">You already have this cover</h2>
+          <p class="small text-muted">Policy <span th:text="${ownedPolicy.policyNumber}">POL-1</span>, renews on
+            <span th:text="${#temporals.format(ownedPolicy.renewalDate, 'd MMM yyyy')}">date</span>.</p>
+          <a class="btn btn-primary w-100" th:href="@{/customer/policies/{id}(id=${ownedPolicy.id})}">Renew</a>
+        </th:block>
+        <p class="ed-sim-note mt-3 mb-0">Paid from your wallet balance. Simulated payment. No real money moves.</p>
+      </div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
