@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Reads model/flash attributes: success, error, warning, info. Set them with redirectAttributes.addFlashAttribute("success", "..."). */-->
+<div th:fragment="flash">
+  <div th:if="${success}" class="ed-flash ed-flash--success alert alert-dismissible" role="status">
+    <i class="bi bi-check-circle-fill" aria-hidden="true"></i> <span th:text="${success}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  <div th:if="${error}" class="ed-flash ed-flash--error alert alert-dismissible" role="alert">
+    <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i> <span th:text="${error}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  <div th:if="${warning}" class="ed-flash ed-flash--warning alert alert-dismissible" role="status">
+    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> <span th:text="${warning}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  <div th:if="${info}" class="ed-flash ed-flash--info alert alert-dismissible" role="status">
+    <i class="bi bi-info-circle-fill" aria-hidden="true"></i> <span th:text="${info}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+</body>
+</html>

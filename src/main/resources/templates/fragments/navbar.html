@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* Logged-in navbar. Menus per role come from pages.md section 3. Only add links whose page exists. */-->
+<header th:fragment="mainNav" class="ed-nav">
+  <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Main">
+    <div class="ed-container d-flex align-items-center w-100">
+      <a class="ed-logo-pill me-4" th:href="@{/}" aria-label="EtiqaDP home">
+        <img th:src="@{/img/etiqa-logo.svg}" alt="Etiqa" height="28">
+      </a>
+      <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
+              aria-controls="navMenu" aria-expanded="false" aria-label="Open menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav me-auto" th:switch="${currentRole}">
+          <th:block th:case="'CUSTOMER'">
+            <li class="nav-item"><a class="nav-link" th:href="@{/customer/home}">Home</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/customer/wallet}">Wallet</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/customer/payouts}">Payouts</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/customer/policies}">Policies</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/customer/withdrawals}">Withdraw</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/customer/reinvest}">Reinvest</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/customer/donate}">Donate</a></li>
+          </th:block>
+          <th:block th:case="'OFFICER'">
+            <li class="nav-item"><a class="nav-link" th:href="@{/officer/home}">Home</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/officer/payouts}">Payouts</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/officer/approvals}">Approvals</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/officer/reconciliation}">Reconciliation</a></li>
+          </th:block>
+          <th:block th:case="'ADMIN'">
+            <li class="nav-item"><a class="nav-link" th:href="@{/admin/home}">Home</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/admin/users}">Users</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/admin/products}">Products</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/admin/wallets}">Wallets</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/admin/withdrawals}">Withdrawals</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/admin/causes}">Causes</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/admin/audit}">Audit log</a></li>
+          </th:block>
+        </ul>
+        <div class="d-flex align-items-center gap-3">
+          <a class="ed-bell" th:href="@{/notifications}" aria-label="Notifications">
+            <i class="bi bi-bell" aria-hidden="true"></i>
+            <span class="ed-bell-count" th:if="${unreadCount != null and unreadCount > 0}"
+                  th:text="${unreadCount > 9 ? '9+' : unreadCount}">3</span>
+          </a>
+          <div class="dropdown">
+            <button class="btn btn-sm ed-user-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+              <span th:text="${currentUserName}">Name</span>
+              <span class="ed-role-chip" th:text="${#strings.capitalize(#strings.toLowerCase(currentRole))}">Role</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" th:href="@{/profile}">My profile</a></li>
+              <li><a class="dropdown-item" th:href="@{/profile/activity}">My activity</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form th:action="@{/logout}" method="post" class="m-0">
+                  <button type="submit" class="dropdown-item">Log out</button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<!--/* Logged-out bar (landing, login, register, errors) */-->
+<header th:fragment="publicBar" class="ed-nav ed-nav--public">
+  <div class="ed-container d-flex align-items-center justify-content-between py-3">
+    <a class="ed-logo-link" th:href="@{/}" aria-label="EtiqaDP home">
+      <img th:src="@{/img/etiqa-logo.svg}" alt="Etiqa" height="36">
+    </a>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-dark" th:href="@{/login}">Log in</a>
+      <a class="btn btn-primary" th:href="@{/register}">Register</a>
+    </div>
+  </div>
+</header>
+
+</body>
+</html>
