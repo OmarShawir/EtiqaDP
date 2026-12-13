@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Your payout, straight to your wallet', ~{::#page})}">
+<head><title>Landing</title></head>
+<body>
+<div id="page">
+  <section class="ed-hero row align-items-center g-5">
+    <div class="col-lg-7">
+      <h1>Your Etiqa payout, straight to your wallet.</h1>
+      <p class="fs-5 mt-4 mb-4" style="max-width:34rem">
+        An officer records your payout, a second officer approves it, and it is credited once to your
+        eMoney wallet. Then you can withdraw it, reinvest it or donate it.
+      </p>
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-primary btn-lg" th:href="@{/register}">Register</a>
+        <a class="btn btn-outline-dark btn-lg" th:href="@{/login}">Log in</a>
+      </div>
+      <p class="ed-sim-note mt-3 mb-0">Payments are simulated. No real money moves.</p>
+    </div>
+    <div class="col-lg-5">
+      <div class="card"><div class="card-body">
+        <div class="stat-label">Payout PAYOUT-1042</div>
+        <div class="d-flex justify-content-between align-items-center mt-2">
+          <span class="fw-bold">Claim payout</span>
+          <span class="ed-badge ed-badge--approved">Approved</span>
+        </div>
+        <div class="display-number my-3">RM&nbsp;1,250.00</div>
+        <div class="small text-muted">Approved by a second officer. Credited once to your wallet.</div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="py-5">
+    <h2 class="mb-4">Four steps from payout to wallet.</h2>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="ed-step-no">1</div>
+        <h3 class="h5 mt-3">An officer creates the payout</h3>
+        <p class="text-muted">Records the customer, policy, type and amount.</p>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="ed-step-no">2</div>
+        <h3 class="h5 mt-3">A second officer approves</h3>
+        <p class="text-muted">The creator can never approve their own payout.</p>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="ed-step-no">3</div>
+        <h3 class="h5 mt-3">Your wallet is credited</h3>
+        <p class="text-muted">One credit per payout, with a reference you can check.</p>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="ed-step-no">4</div>
+        <h3 class="h5 mt-3">You decide what next</h3>
+        <p class="text-muted">Withdraw to your bank, reinvest, or donate.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ed-band-ink my-5 text-center">
+    <h2 class="text-white">Follow a payout into the wallet.</h2>
+    <p class="mb-4">Create an account to follow a payout from request to wallet.</p>
+    <a class="btn btn-primary btn-lg" th:href="@{/register}">Create account</a>
+  </section>
+</div>
+</body>
+</html>

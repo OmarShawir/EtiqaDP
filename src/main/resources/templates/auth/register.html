@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Create your account', ~{::#page})}">
+<head><title>Register</title></head>
+<body>
+<div id="page">
+  <div class="card ed-auth-card" style="max-width:520px"><div class="card-body">
+    <h1 class="h2 mb-4">Create your account</h1>
+    <form th:action="@{/register}" th:object="${form}" method="post" novalidate data-ed-once>
+      <div th:replace="~{fragments/field :: textField('name', 'Full name', 'text', null)}"></div>
+      <div th:replace="~{fragments/field :: textField('email', 'Email', 'email', null)}"></div>
+      <div th:replace="~{fragments/field :: textField('phone', 'Phone', 'tel', 'Malaysian mobile number, e.g. 0123456789')}"></div>
+      <div th:replace="~{fragments/field :: textField('password', 'Password', 'password', 'At least 8 characters with a letter and a number')}"></div>
+      <div th:replace="~{fragments/field :: textField('confirmPassword', 'Confirm password', 'password', null)}"></div>
+      <button type="submit" class="btn btn-primary w-100 mt-2">Create account</button>
+    </form>
+    <p class="text-center mt-4 mb-0">Already registered? <a th:href="@{/login}">Log in</a></p>
+  </div></div>
+</div>
+</body>
+</html>
