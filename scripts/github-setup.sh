@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # One-time GitHub setup for the Team Leader. Needs the GitHub CLI logged in:  gh auth login
-# Usage:  ./scripts/github-setup.sh
+# Usage:  ./scripts/github-setup.sh   (on Windows run it from Git Bash, not PowerShell)
+# Run it only after the starter PRs are merged: it switches the repo to squash-merge only.
 set -euo pipefail
 REPO="OmarShawir/EtiqaDP"
 
