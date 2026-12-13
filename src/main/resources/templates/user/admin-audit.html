@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Audit log', ~{::#page})}">
+<head><title>Audit log</title></head>
+<body>
+<div id="page">
+  <!--/* PG-17 Audit log (M1). Read-only. */-->
+  <div class="ed-page-header"><div>
+    <div class="ed-breadcrumb">Admin</div>
+    <h1>Audit log</h1>
+    <p class="mb-0 text-muted">Who did what and when. Entries can't be edited or deleted.</p>
+  </div></div>
+
+  <form class="d-flex flex-wrap gap-2 align-items-end mb-3" th:action="@{/admin/audit}" method="get">
+    <div>
+      <label class="form-label fw-bold" for="user">User</label>
+      <input class="form-control" id="user" name="user" th:value="${user}" placeholder="Name or email">
+    </div>
+    <div>
+      <label class="form-label fw-bold" for="action">Action</label>
+      <select class="form-select" id="action" name="action">
+        <option value="" th:selected="${action == ''}">All</option>
+        <option th:each="a : ${actions}" th:value="${a}" th:selected="${action == a}"
+                th:text="${T(com.etiqa.dp.audit.AuditActions).label(a)}">Logged in</option>
+      </select>
+    </div>
+    <div>
+      <label class="form-label fw-bold" for="from">From</label>
+      <input class="form-control" type="date" id="from" name="from" th:value="${from}">
+    </div>
+    <div>
+      <label class="form-label fw-bold" for="to">To</label>
+      <input class="form-control" type="date" id="to" name="to" th:value="${to}">
+    </div>
+    <button type="submit" class="btn btn-outline-dark">Apply</button>
+    <a class="btn btn-link" th:href="@{/admin/audit}">Reset</a>
+  </form>
+
+  <div class="card">
+    <div class="table-responsive" th:unless="${page.empty}">
+      <table class="table">
+        <thead><tr><th>Date and time</th><th>User</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
+        <tbody>
+          <tr th:each="a : ${page.content}">
+            <td th:text="${#temporals.format(a.createdAt, 'd MMM yyyy, HH:mm')}">date</td>
+            <td th:text="${a.actorId != null and names.containsKey(a.actorId)} ? ${names.get(a.actorId)} : 'System'">Name</td>
+            <td th:text="${T(com.etiqa.dp.audit.AuditActions).label(a.action)}">Logged in</td>
+            <td th:text="${a.entityType != null} ? ${a.entityType} + ' #' + ${a.entityId} : ''">User #1</td>
+            <td class="text-muted" th:text="${a.details}">details</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-body" th:if="${page.empty}">
+      <div th:replace="~{fragments/empty :: block('bi-journal-text', 'No entries', 'No audit entries match these filters.')}"></div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/pagination :: bar(${page}, ${baseUrl})}"></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(${user.name}, ~{::#page})}">
+<head><title>User</title></head>
+<body>
+<div id="page">
+  <!--/* PG-16 User details (M1) */-->
+  <div class="ed-page-header"><div>
+    <div class="ed-breadcrumb"><a th:href="@{/admin/users}">Users</a> / Details</div>
+    <h1 th:text="${user.name}">Name</h1>
+  </div></div>
+
+  <div class="card mb-4 border-warning" th:if="${tempPassword}"><div class="card-body">
+    <h2 class="h5">Temporary password</h2>
+    <p class="mb-2">Shown only now. Share it securely; the user should change it after the first login.</p>
+    <div class="d-flex gap-2 align-items-center">
+      <code class="fs-5" th:text="${tempPassword}">Abc123</code>
+      <button type="button" class="btn btn-sm btn-outline-dark" th:attr="data-ed-copy=${tempPassword}" aria-label="Copy temporary password">Copy</button>
+    </div>
+  </div></div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card mb-4"><div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-muted fw-normal">Name</dt><dd class="col-sm-8" th:text="${user.name}">Name</dd>
+          <dt class="col-sm-4 text-muted fw-normal">Email</dt><dd class="col-sm-8" th:text="${user.email}">email</dd>
+          <dt class="col-sm-4 text-muted fw-normal">Phone</dt><dd class="col-sm-8" th:text="${user.phone != null} ? ${user.phone} : 'Not set'">phone</dd>
+          <dt class="col-sm-4 text-muted fw-normal">Role</dt>
+          <dd class="col-sm-8"><span class="ed-badge ed-badge--draft" th:text="${#strings.capitalize(#strings.toLowerCase(user.role.name()))}">Customer</span></dd>
+          <dt class="col-sm-4 text-muted fw-normal">Status</dt>
+          <dd class="col-sm-8"><span th:replace="~{fragments/badge :: status(${user.active} ? 'ACTIVE' : 'INACTIVE')}"></span></dd>
+          <dt class="col-sm-4 text-muted fw-normal">Created</dt><dd class="col-sm-8" th:text="${#temporals.format(user.createdAt, 'd MMM yyyy, HH:mm')}">date</dd>
+          <dt class="col-sm-4 text-muted fw-normal">Last login</dt>
+          <dd class="col-sm-8 mb-0" th:text="${lastLogin != null} ? ${#temporals.format(lastLogin, 'd MMM yyyy, HH:mm')} : 'Never'">date</dd>
+        </dl>
+      </div></div>
+
+      <div class="card">
+        <div class="card-body pb-0"><h2 class="h4">Recent activity</h2></div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(activity)}">
+          <table class="table">
+            <thead><tr><th>Date and time</th><th>Action</th><th>Details</th></tr></thead>
+            <tbody>
+              <tr th:each="a : ${activity}">
+                <td th:text="${#temporals.format(a.createdAt, 'd MMM yyyy, HH:mm')}">date</td>
+                <td th:text="${T(com.etiqa.dp.audit.AuditActions).label(a.action)}">Logged in</td>
+                <td class="text-muted" th:text="${a.details}">details</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-body" th:if="${#lists.isEmpty(activity)}">
+          <div th:replace="~{fragments/empty :: block('bi-clock-history', 'No activity yet', 'This user has not done anything recorded yet.')}"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card mb-4"><div class="card-body">
+        <h2 class="h5">Change role</h2>
+        <p class="small text-muted" th:if="${isSelf}">You can't change your own role.</p>
+        <form th:action="@{/admin/users/{id}/role(id=${user.id})}" method="post" class="d-flex gap-2" data-ed-once>
+          <label class="visually-hidden" for="roleSelect">Role</label>
+          <select class="form-select" id="roleSelect" name="role" th:disabled="${isSelf}">
+            <option th:each="r : ${roles}" th:value="${r}" th:selected="${r == user.role}"
+                    th:text="${#strings.capitalize(#strings.toLowerCase(r.name()))}">Customer</option>
+          </select>
+          <button type="submit" class="btn btn-outline-dark" th:disabled="${isSelf}">Save</button>
+        </form>
+      </div></div>
+
+      <div class="card"><div class="card-body">
+        <h2 class="h5">Account status</h2>
+        <p class="small text-muted" th:if="${isSelf}">You can't deactivate your own account.</p>
+        <p class="small text-muted" th:unless="${isSelf}">Deactivated users can't log in and are logged out at once. Their records are kept.</p>
+        <button th:if="${user.active}" type="button" class="btn btn-outline-danger w-100" th:disabled="${isSelf}"
+                data-bs-toggle="modal" data-bs-target="#deactivateModal">Deactivate</button>
+        <button th:unless="${user.active}" type="button" class="btn btn-dark w-100"
+                data-bs-toggle="modal" data-bs-target="#activateModal">Reactivate</button>
+      </div></div>
+      <th:block th:if="${user.active and !isSelf}"><div th:replace="~{fragments/confirm :: modal('deactivateModal', 'Deactivate ' + ${user.name} + '?', 'They will be logged out and will not be able to log in. Nothing is deleted.', '/admin/users/' + ${user.id} + '/deactivate', 'Deactivate', true)}"></div></th:block>
+      <th:block th:unless="${user.active}"><div th:replace="~{fragments/confirm :: modal('activateModal', 'Reactivate ' + ${user.name} + '?', 'They will be able to log in again.', '/admin/users/' + ${user.id} + '/activate', 'Reactivate', false)}"></div></th:block>
+    </div>
+  </div>
+</div>
+</body>
+</html>
