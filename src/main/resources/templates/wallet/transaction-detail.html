@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Transaction details', ~{::#page})}">
+<head><title>Transaction details</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header">
+    <div><div class="ed-breadcrumb">Wallet / Transactions</div><h1>Transaction details</h1></div>
+    <a class="btn btn-outline-dark" th:href="@{/customer/wallet/transactions}">Back to transactions</a>
+  </div>
+
+  <div class="card"><div class="card-body">
+    <div class="d-flex align-items-center gap-3 flex-wrap mb-3">
+      <div class="display-6 fw-bold"><span th:replace="~{fragments/money :: signed(${t.amount()}, ${t.direction()})}"></span></div>
+      <span th:replace="~{fragments/badge :: status(${t.direction()})}"></span>
+    </div>
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Date and time</dt><dd class="col-sm-9" th:text="${t.dateTimeText()}">1 Dec 2026, 9:00 AM</dd>
+      <dt class="col-sm-3">Type</dt><dd class="col-sm-9" th:text="${t.type()}">Type</dd>
+      <dt class="col-sm-3">Reference</dt>
+      <dd class="col-sm-9">
+        <code th:text="${t.reference()}">REF-1</code>
+        <button type="button" class="btn btn-sm btn-outline-dark ms-2"
+                th:attr="data-ref=${t.reference()}" onclick="navigator.clipboard.writeText(this.dataset.ref)">Copy</button>
+      </dd>
+      <dt class="col-sm-3">Description</dt><dd class="col-sm-9" th:text="${t.description()}">Description</dd>
+      <dt class="col-sm-3">Balance after</dt>
+      <dd class="col-sm-9"><span th:replace="~{fragments/money :: amount(${t.balanceAfter()})}"></span></dd>
+      <dt class="col-sm-3">Source record</dt>
+      <dd class="col-sm-9"><a th:href="@{${t.sourceUrl()}}" th:text="${t.sourceLabel()}">View</a></dd>
+    </dl>
+  </div></div>
+</div>
+</body>
+</html>
