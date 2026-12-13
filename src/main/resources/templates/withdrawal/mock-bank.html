@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Mock bank console', ~{::#page})}">
+<head><title>Mock bank console</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header">
+    <div><div class="ed-breadcrumb">Admin</div><h1>Mock bank console</h1></div>
+    <a class="btn btn-outline-dark" th:href="@{/admin/withdrawals}">Withdrawal report</a>
+  </div>
+
+  <div class="alert alert-warning" role="alert">
+    <strong>Demo tool.</strong> This page simulates the bank.
+    Requests are completed automatically after 30 seconds unless the account ends with 0000.
+  </div>
+
+  <div class="card" th:if="${!rows.isEmpty()}"><div class="card-body table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Reference</th><th>Customer</th><th class="text-end">Amount</th><th>Account</th><th>Status</th><th>Age</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="r : ${rows}">
+          <td th:text="${r.reference()}">WDR-3</td>
+          <td th:text="${r.customer()}">Customer</td>
+          <td class="text-end"><span th:replace="~{fragments/money :: amount(${r.amount()})}"></span></td>
+          <td th:text="${r.bank() + ' ' + r.masked()}">Bank</td>
+          <td><span th:replace="~{fragments/badge :: status(${r.status()})}"></span></td>
+          <td th:text="${r.ageText()}">5 min</td>
+          <td class="text-nowrap">
+            <form class="d-inline" th:action="@{/admin/mock-bank/{id}/process(id=${r.id()})}" method="post">
+              <button type="submit" class="btn btn-dark btn-sm">Process now</button>
+            </form>
+            <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal"
+                    th:attr="data-bs-target=${'#failModal' + r.id()}">Force fail</button>
+            <div th:replace="~{fragments/confirm :: modal(${'failModal' + r.id()}, ${'Force fail ' + r.reference() + '?'}, 'The bank will reject this transfer. In Phase 2 the amount is refunded to the wallet once.', ${'/admin/mock-bank/' + r.id() + '/fail'}, 'Force fail', true)}"></div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div></div>
+  <th:block th:if="${rows.isEmpty()}"><div th:replace="~{fragments/empty :: block('bi-bank', 'No requests waiting for the bank', 'New withdrawals will appear here while they are pending or processing.')}"></div></th:block>
+</div>
+</body>
+</html>

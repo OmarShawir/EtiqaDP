@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Bank accounts', ~{::#page})}">
+<head><title>Bank accounts</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header">
+    <div><div class="ed-breadcrumb">Withdraw</div><h1>Bank accounts</h1></div>
+    <a class="btn btn-primary" th:href="@{/customer/bank-accounts/new}">Add account</a>
+  </div>
+
+  <div class="row g-3" th:if="${!accounts.isEmpty()}">
+    <div class="col-md-6" th:each="a : ${accounts}">
+      <div class="card h-100"><div class="card-body">
+        <div class="fw-bold" th:text="${a.bank()}">Bank</div>
+        <div th:text="${a.holder()}">Holder</div>
+        <div class="text-muted" th:text="${a.masked()}">4821</div>
+        <div class="d-flex gap-2 mt-3">
+          <a class="btn btn-outline-dark btn-sm" th:href="@{/customer/bank-accounts/{id}/edit(id=${a.id()})}">Edit</a>
+          <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
+                  th:attr="data-bs-target=${'#removeModal' + a.id()}">Remove</button>
+        </div>
+        <div th:replace="~{fragments/confirm :: modal(${'removeModal' + a.id()}, 'Remove this account?', 'This bank account will be removed from your saved accounts.', ${'/customer/bank-accounts/' + a.id() + '/remove'}, 'Remove', true)}"></div>
+      </div></div>
+    </div>
+  </div>
+  <th:block th:if="${accounts.isEmpty()}"><div th:replace="~{fragments/empty :: block('bi-bank', 'No bank account saved.', 'Add one to withdraw money.')}"></div></th:block>
+</div>
+</body>
+</html>

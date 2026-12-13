@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Withdrawal report', ~{::#page})}">
+<head><title>Withdrawal report</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header">
+    <div><div class="ed-breadcrumb">Admin</div><h1>Withdrawal report</h1></div>
+    <a class="btn btn-outline-dark" th:href="@{/admin/mock-bank}">Mock bank console</a>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body">
+      <div class="text-muted small">Total requested</div>
+      <div class="fw-bold"><span th:replace="~{fragments/money :: amount(${totalRequested})}"></span></div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body">
+      <div class="text-muted small">Completed</div>
+      <div class="fw-bold"><span th:replace="~{fragments/money :: amount(${totalCompleted})}"></span></div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body">
+      <div class="text-muted small">Failed</div>
+      <div class="fw-bold"><span th:replace="~{fragments/money :: amount(${totalFailed})}"></span></div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body">
+      <div class="text-muted small">Refunded</div>
+      <div class="fw-bold"><span th:replace="~{fragments/money :: amount(${totalRefunded})}"></span></div></div></div></div>
+  </div>
+
+  <form class="row g-2 align-items-end mb-3" th:action="@{/admin/withdrawals}" method="get">
+    <div class="col-sm-3"><label class="form-label" for="q">Customer</label>
+      <input class="form-control ed-input" type="search" id="q" name="q" th:value="${q}"></div>
+    <div class="col-sm-3">
+      <label class="form-label" for="status">Status</label>
+      <select class="form-select ed-input" id="status" name="status">
+        <option value="">All</option>
+        <option th:each="s : ${ {'PENDING', 'PROCESSING', 'COMPLETED', 'FAILED'} }" th:value="${s}"
+                th:text="${#strings.capitalize(#strings.toLowerCase(s))}" th:selected="${s == status}">Status</option>
+      </select>
+    </div>
+    <div class="col-sm-2"><label class="form-label" for="from">From</label>
+      <input class="form-control ed-input" type="date" id="from" name="from" th:value="${from}"></div>
+    <div class="col-sm-2"><label class="form-label" for="to">To</label>
+      <input class="form-control ed-input" type="date" id="to" name="to" th:value="${to}"></div>
+    <div class="col-sm-2">
+      <button class="btn btn-outline-dark" type="submit">Apply</button>
+      <a class="btn btn-link" th:href="@{/admin/withdrawals}">Reset</a>
+    </div>
+  </form>
+
+  <div class="card" th:if="${!rows.isEmpty()}"><div class="card-body table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Reference</th><th>Customer</th><th class="text-end">Amount</th><th>Status</th><th>Requested</th><th>Completed</th></tr></thead>
+      <tbody>
+        <tr th:each="r : ${rows}">
+          <td th:text="${r.reference()}">WDR-1</td>
+          <td th:text="${r.customer()}">Customer</td>
+          <td class="text-end"><span th:replace="~{fragments/money :: amount(${r.amount()})}"></span></td>
+          <td><span th:replace="~{fragments/badge :: status(${r.status()})}"></span></td>
+          <td th:text="${r.requestedText()}">1 Dec 2026</td>
+          <td th:text="${r.completedText()}">-</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr class="fw-bold">
+          <td colspan="2">Total (<span th:text="${rows.size()}">0</span> requests)</td>
+          <td class="text-end"><span th:replace="~{fragments/money :: amount(${totalRequested})}"></span></td>
+          <td colspan="3"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div></div>
+  <th:block th:if="${rows.isEmpty()}"><div th:replace="~{fragments/empty :: block('bi-bank', 'No withdrawals found', 'Try a different filter.')}"></div></th:block>
+</div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Withdrawal details', ~{::#page})}">
+<head><title>Withdrawal details</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header">
+    <div><div class="ed-breadcrumb">Withdraw / History</div><h1>Withdrawal details</h1></div>
+    <a class="btn btn-outline-dark" th:href="@{/customer/withdrawals}">Back to history</a>
+  </div>
+
+  <div class="alert alert-danger" role="alert" th:if="${w.status() == 'FAILED'}">
+    The bank could not process this transfer. Your <span th:replace="~{fragments/money :: amount(${w.amount()})}"></span>
+    has been returned to your wallet.
+    <a th:href="@{/customer/wallet/transactions}">View refund transaction</a>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-7"><div class="card"><div class="card-body">
+      <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
+        <div class="h2 fw-bold mb-0"><span th:replace="~{fragments/money :: amount(${w.amount()})}"></span></div>
+        <span th:replace="~{fragments/badge :: status(${w.status()})}"></span>
+      </div>
+      <dl class="row mb-0">
+        <dt class="col-sm-4">Reference</dt><dd class="col-sm-8"><code th:text="${w.reference()}">WDR-1</code></dd>
+        <dt class="col-sm-4">Bank account</dt><dd class="col-sm-8" th:text="${w.bank() + ' ' + w.masked()}">Bank</dd>
+        <dt class="col-sm-4">Requested at</dt><dd class="col-sm-8" th:text="${w.requestedText()}">1 Dec 2026</dd>
+        <dt class="col-sm-4">Finished at</dt><dd class="col-sm-8" th:text="${w.completedText()}">-</dd>
+      </dl>
+      <a class="btn btn-outline-dark mt-3" th:if="${w.open()}" th:href="@{/customer/withdrawals/{id}(id=${w.id()})}">Refresh status</a>
+    </div></div></div>
+    <div class="col-md-5"><div class="card"><div class="card-body">
+      <h2 class="h5">Status</h2>
+      <ul class="ed-timeline">
+        <th:block th:each="s : ${steps}">
+          <li th:replace="~{fragments/timeline :: step(${s.label()}, ${s.detail()}, ${s.state()})}"></li>
+        </th:block>
+      </ul>
+    </div></div></div>
+  </div>
+</div>
+</body>
+</html>
