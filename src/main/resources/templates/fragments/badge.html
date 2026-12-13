@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Status badge. Pass the enum value: <span th:replace="~{fragments/badge :: status(${payout.status})}"></span>
+     The colour comes from the CSS class ed-badge--<value in lowercase>. Add new values in etiqa.css. */-->
+<span th:fragment="status(value)" class="ed-badge"
+      th:classappend="'ed-badge--' + ${#strings.toLowerCase(value)}"
+      th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(value, '_', ' ')))}">Approved</span>
+</body>
+</html>
