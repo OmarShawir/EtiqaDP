@@ -267,11 +267,24 @@ Changing these affects everyone. Announce in the group chat and keep the change 
 
 ## 10. Definition of Done
 
-A task is **Done** only when:
+The bar depends on the phase. **Phase 1 (until 13 Dec 2026) is front-end only.**
+
+**Phase 1: a page is Done when:**
+
+- [ ] It exists in `templates/<module>/` and matches its PG-xx spec in [DESIGN.md](docs/DESIGN.md) Part B.
+- [ ] It uses the shared layout, navbar and fragments (money, badge, confirm modal).
+- [ ] It opens from the navigation for the right role.
+- [ ] It shows realistic sample data (hard-coded in the controller is fine), plus its empty state.
+- [ ] It builds with `.\mvnw.cmd clean test` (Windows) or `./mvnw clean test`.
+- [ ] The PR is reviewed and merged, and the issue is moved to **Done** on the board.
+
+Entities, services, real saving, validation logic and new tests are **not** needed in Phase 1.
+
+**Phase 2: a task is Done when:**
 
 - [ ] It works locally with a valid case and an invalid-input case.
 - [ ] Validation messages are clear.
-- [ ] Role and ownership checks are in place.
+- [ ] Role and ownership checks are in place on the server.
 - [ ] It uses the shared layout and navigation.
 - [ ] It builds with `.\mvnw.cmd clean test` (Windows) or `./mvnw clean test`.
 - [ ] The PR is reviewed and merged.

@@ -6,6 +6,8 @@ EtiqaDP is a web application that manages customer payouts through a **simulated
 
 > **Academic prototype.** All money, bank transfers, policies and notifications are simulated. There is no real payment, no production bank API, no real policy issuance and no live Etiqa+ integration. Reports support internal prototype review and make no regulatory claim.
 
+> **Current phase: Phase 1 (7 - 13 Dec 2026) is front-end only.** Each member builds the Thymeleaf pages of their two modules on the shared layout, reachable from the navbar, filled with realistic **sample data** (hard-coded in the controller is fine). Phase 1 does **not** require entities, repositories, services, validation logic or new tests. That is Phase 2 work. See [Delivery plan](#10-delivery-plan) and the Definition of Done in [CONTRIBUTING.md](CONTRIBUTING.md#10-definition-of-done).
+
 ---
 
 ## 1. Problem and solution
@@ -246,10 +248,14 @@ Failed-withdrawal alternative: a RM50 withdrawal fails and the RM50 is refunded 
 | Period | Work |
 |---|---|
 | 6 Nov - 6 Dec 2026 | Proposal, repository, task board, database design, shared services |
-| 7 - 13 Dec 2026 | **Phase 1: Progress Demo** — Thymeleaf front-end for all modules, integrated navigation; each member demonstrates both modules |
+| 7 - 13 Dec 2026 | **Phase 1: Progress Demo** — front-end only: Thymeleaf pages for all modules with sample data, integrated navigation; each member demonstrates both modules |
 | 14 Dec 2026 - 3 Jan 2027 | Backend, CRUD, authorization, reports, cross-module integration |
 | 4 - 17 Jan 2027 | Testing (valid and invalid input), fixes, rehearsal |
 | 18 - 24 Jan 2027 | **Phase 2: Final Demo** |
+
+### What each member must be able to show (Phase 1)
+
+For each of their modules: every page listed for it in [`docs/pages.md`](docs/pages.md) opens from the navbar for the right role, uses the shared layout and fragments, and shows realistic sample data, including the empty state and one form with its error display. Buttons may lead to the next page without saving anything.
 
 ### What each member must be able to show (Phase 2)
 
