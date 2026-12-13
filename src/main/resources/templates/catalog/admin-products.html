@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Manage products', ~{::#page})}">
+<head><title>Manage products</title></head>
+<body>
+<div id="page">
+  <!--/* PG-24 Manage products (M2) */-->
+  <div class="ed-page-header"><div>
+    <div class="ed-breadcrumb">Admin</div>
+    <h1>Products</h1>
+    <p class="mb-0 text-muted">Inactive products are hidden from customers. Products are never deleted.</p>
+  </div>
+  <a class="btn btn-primary" th:href="@{/admin/products/new}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add product</a></div>
+
+  <form class="d-flex flex-wrap gap-2 align-items-end mb-3" th:action="@{/admin/products}" method="get">
+    <div>
+      <label class="form-label fw-bold" for="q">Search</label>
+      <input class="form-control" id="q" name="q" th:value="${q}" placeholder="Product name">
+    </div>
+    <div>
+      <label class="form-label fw-bold" for="status">Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="" th:selected="${status == ''}">All</option>
+        <option value="ACTIVE" th:selected="${status == 'ACTIVE'}">Active</option>
+        <option value="INACTIVE" th:selected="${status == 'INACTIVE'}">Inactive</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-outline-dark">Apply</button>
+    <a class="btn btn-link" th:href="@{/admin/products}">Reset</a>
+  </form>
+
+  <div class="card">
+    <div class="table-responsive" th:unless="${#lists.isEmpty(products)}">
+      <table class="table table-hover">
+        <thead><tr><th>Name</th><th>Type</th><th class="text-end">Premium / year</th><th>Term</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${products}" th:attr="data-href=@{/admin/products/{id}/edit(id=${p.id})}">
+            <td class="fw-bold" th:text="${p.name}">Name</td>
+            <td th:text="${p.type.label}">Insurance</td>
+            <td class="text-end"><span th:replace="~{fragments/money :: amount(${p.premium})}"></span></td>
+            <td th:text="${p.termMonths} + ' months'">12 months</td>
+            <td><span th:replace="~{fragments/badge :: status(${p.status})}"></span></td>
+            <td class="text-end"><a th:href="@{/admin/products/{id}/edit(id=${p.id})}">Edit</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-body" th:if="${#lists.isEmpty(products)}">
+      <div th:replace="~{fragments/empty :: block('bi-box', 'No products', 'No products match these filters.')}"></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(${policy.policyNumber}, ~{::#page})}">
+<head><title>Policy</title></head>
+<body>
+<div id="page">
+  <!--/* PG-23 Policy details (M2). Owner only: another customer's policy is a 404. */-->
+  <div class="ed-page-header"><div>
+    <div class="ed-breadcrumb"><a th:href="@{/customer/policies}">My policies</a> / Details</div>
+    <h1 th:text="${policy.product.name}">Product</h1>
+    <p class="mb-0 text-muted font-monospace" th:text="${policy.policyNumber}">POL-1</p>
+  </div></div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card mb-4"><div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-muted fw-normal">Policy number</dt><dd class="col-sm-8 font-monospace" th:text="${policy.policyNumber}">POL-1</dd>
+          <dt class="col-sm-4 text-muted fw-normal">Product</dt><dd class="col-sm-8" th:text="${policy.product.name} + ' (' + ${policy.product.type.label} + ')'">Product</dd>
+          <dt class="col-sm-4 text-muted fw-normal">Premium</dt><dd class="col-sm-8"><span th:replace="~{fragments/money :: amount(${policy.premium})}"></span> / year</dd>
+          <dt class="col-sm-4 text-muted fw-normal">Start date</dt><dd class="col-sm-8" th:text="${#temporals.format(policy.startDate, 'd MMM yyyy')}">date</dd>
+          <dt class="col-sm-4 text-muted fw-normal">Renewal date</dt><dd class="col-sm-8" th:text="${#temporals.format(policy.renewalDate, 'd MMM yyyy')}">date</dd>
+          <dt class="col-sm-4 text-muted fw-normal">Status</dt><dd class="col-sm-8 mb-0"><span th:replace="~{fragments/badge :: status(${policy.displayStatus})}"></span></dd>
+        </dl>
+      </div></div>
+
+      <div class="card">
+        <div class="card-body pb-0"><h2 class="h4">History</h2></div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(history)}">
+          <table class="table">
+            <thead><tr><th>Date</th><th>Event</th><th class="text-end">Amount</th><th>Reference</th></tr></thead>
+            <tbody>
+              <tr th:each="h : ${history}">
+                <td th:text="${#temporals.format(h.eventDate, 'd MMM yyyy')}">date</td>
+                <td th:text="${h.event.label}">Purchased</td>
+                <td class="text-end"><span th:replace="~{fragments/money :: amount(${h.amount})}"></span></td>
+                <td class="font-monospace" th:text="${h.reference}">REF</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-body" th:if="${#lists.isEmpty(history)}">
+          <div th:replace="~{fragments/empty :: block('bi-clock-history', 'No history yet', 'Purchases and renewals of this policy will appear here.')}"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card"><div class="card-body">
+        <div class="stat-label">Status</div>
+        <p class="mt-1"><span th:replace="~{fragments/badge :: status(${policy.displayStatus})}"></span></p>
+        <th:block th:if="${policy.status.name() == 'ACTIVE'}">
+          <div class="stat-label">Renews in</div>
+          <p class="stat-value mb-3" th:text="${policy.daysUntilRenewal} + (${policy.daysUntilRenewal == 1} ? ' day' : ' days')">17 days</p>
+          <a class="btn btn-primary w-100" th:href="@{/customer/reinvest/new(policyId=${policy.id})}">Renew</a>
+          <p class="ed-sim-note mt-3 mb-0">Paid from your wallet balance. Simulated payment.</p>
+        </th:block>
+        <p class="mb-0 text-muted" th:unless="${policy.status.name() == 'ACTIVE'}">This policy has expired. Buy the product again to get covered.</p>
+      </div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

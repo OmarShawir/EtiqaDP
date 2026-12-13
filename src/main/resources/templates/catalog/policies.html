@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('My policies', ~{::#page})}">
+<head><title>My policies</title></head>
+<body>
+<div id="page">
+  <!--/* PG-22 My policies (M2) */-->
+  <div class="ed-page-header"><div>
+    <div class="ed-breadcrumb">Policies</div>
+    <h1>My policies</h1>
+    <p class="mb-0 text-muted" th:text="'Policies renewing within ' + ${dueSoonDays} + ' days are marked Due soon.'">Due soon note</p>
+  </div>
+  <a class="btn btn-outline-dark" th:href="@{/customer/products}">Browse products</a></div>
+
+  <form class="d-flex flex-wrap gap-2 align-items-end mb-3" th:action="@{/customer/policies}" method="get">
+    <div>
+      <label class="form-label fw-bold" for="status">Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="" th:selected="${status == ''}">All</option>
+        <option value="ACTIVE" th:selected="${status == 'ACTIVE'}">Active</option>
+        <option value="DUE_SOON" th:selected="${status == 'DUE_SOON'}">Due soon</option>
+        <option value="EXPIRED" th:selected="${status == 'EXPIRED'}">Expired</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-outline-dark">Apply</button>
+    <a class="btn btn-link" th:href="@{/customer/policies}">Reset</a>
+  </form>
+
+  <div class="card">
+    <div class="table-responsive" th:unless="${#lists.isEmpty(policies)}">
+      <table class="table table-hover">
+        <thead><tr><th>Policy number</th><th>Product</th><th class="text-end">Premium</th><th>Status</th><th>Renewal date</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${policies}" th:attr="data-href=@{/customer/policies/{id}(id=${p.id})}">
+            <td class="font-monospace" th:text="${p.policyNumber}">POL-1</td>
+            <td th:text="${p.product.name}">Product</td>
+            <td class="text-end"><span th:replace="~{fragments/money :: amount(${p.premium})}"></span></td>
+            <td><span th:replace="~{fragments/badge :: status(${p.displayStatus})}"></span></td>
+            <td th:text="${#temporals.format(p.renewalDate, 'd MMM yyyy')}">date</td>
+            <td class="text-end"><a th:href="@{/customer/policies/{id}(id=${p.id})}">View</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-body" th:if="${#lists.isEmpty(policies)}">
+      <div th:replace="~{fragments/empty :: block('bi-file-earmark-text', 'No policies', ${status == ''} ? 'You do not have a policy yet.' : 'No policy matches this filter.')}"></div>
+      <div class="text-center mt-3" th:if="${status == ''}"><a class="btn btn-primary" th:href="@{/customer/products}">Browse products</a></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
