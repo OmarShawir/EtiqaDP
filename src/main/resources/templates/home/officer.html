@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Officer home', ~{::#page})}">
+<head><title>Officer home</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header"><div><h1>Hello, <span th:text="${currentUserName}">name</span></h1></div></div>
+  <!-- TODO PG-05 (Omer): pending reviews, my drafts, reconciliation exceptions -->
+  <div th:replace="~{fragments/empty :: block(&apos;bi-clipboard-check&apos;, &apos;Officer home&apos;, &apos;Placeholder: Omer builds PG-05 here.&apos;)}"></div>
+</div>
+</body>
+</html>
