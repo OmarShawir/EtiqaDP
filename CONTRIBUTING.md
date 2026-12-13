@@ -38,6 +38,8 @@ Module codes: `m1` ... `m8`, or `common` for shared code.
 
 ### Daily flow
 
+Git commands are the same in PowerShell, Git Bash and on Linux/macOS. Only the Maven Wrapper differs: **`.\mvnw.cmd`** in PowerShell, **`./mvnw`** in Git Bash, Linux and macOS.
+
 ```bash
 # 1. Start from the latest main
 git switch main
@@ -79,7 +81,7 @@ git branch -d feature/m3-payout-form
 ```bash
 git status      # what changed? is there anything you did not mean to include?
 git diff        # read your own changes
-./mvnw clean test   # does it still build?
+./mvnw clean test   # does it still build?  (PowerShell: .\mvnw.cmd clean test)
 ```
 
 Never use `git add .` blindly. Check `git status` first, or add specific files.
@@ -271,7 +273,7 @@ A task is **Done** only when:
 - [ ] Validation messages are clear.
 - [ ] Role and ownership checks are in place.
 - [ ] It uses the shared layout and navigation.
-- [ ] It builds with `./mvnw clean test`.
+- [ ] It builds with `.\mvnw.cmd clean test` (Windows) or `./mvnw clean test`.
 - [ ] The PR is reviewed and merged.
 - [ ] The issue is moved to **Done** on the board.
 
@@ -297,4 +299,8 @@ git commit -m "feat(payout): add form"      # commit
 git fetch origin && git merge origin/main   # sync with main
 git push -u origin <branch>                 # first push
 git log --oneline --graph --decorate        # view history
+.\mvnw.cmd spring-boot:run                  # run the app (PowerShell; Git Bash: ./mvnw)
+.\mvnw.cmd clean test                       # build and test (PowerShell; Git Bash: ./mvnw)
 ```
+
+**Windows notes:** open the terminal in the folder that contains `pom.xml`. Run `git config --global core.autocrlf true` once. Do not commit files from `target/` or `.vscode/`; they are ignored, so `git status` should not show them.
