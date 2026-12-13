@@ -32,4 +32,10 @@ public class AppUserDetails implements UserDetails {
     @Override public String getPassword() { return passwordHash; }
     @Override public String getUsername() { return email; }
     @Override public boolean isEnabled() { return active; }
+
+    /** Same user = same id. The session registry relies on this to find all sessions of one user. */
+    @Override public boolean equals(Object o) {
+        return o instanceof AppUserDetails other && id != null && id.equals(other.id);
+    }
+    @Override public int hashCode() { return id == null ? 0 : id.hashCode(); }
 }

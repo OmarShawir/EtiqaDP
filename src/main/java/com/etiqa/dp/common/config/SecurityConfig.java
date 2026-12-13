@@ -1,5 +1,6 @@
 package com.etiqa.dp.common.config;
 
+import com.etiqa.dp.audit.AuditService;
 import com.etiqa.dp.common.security.AppUserDetails;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -8,7 +9,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
 
 /**
  * Layer 1 of authorization (URL rules). Layer 2 (ownership) lives in the services via CurrentUser.
@@ -21,8 +25,15 @@ public class SecurityConfig {
     @Bean
     PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 
+    /** Tracks open sessions, so deactivating a user can end the sessions they already have (UserService). */
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    SessionRegistry sessionRegistry() { return new SessionRegistryImpl(); }
+
+    @Bean
+    HttpSessionEventPublisher httpSessionEventPublisher() { return new HttpSessionEventPublisher(); }
+
+    @Bean
+    SecurityFilterChain filterChain(HttpSecurity http, SessionRegistry sessionRegistry, AuditService audit) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/login", "/register", "/styleguide",
@@ -37,6 +48,7 @@ public class SecurityConfig {
                 .loginPage("/login")
                 .successHandler((request, response, authentication) -> {
                     AppUserDetails user = (AppUserDetails) authentication.getPrincipal();
+                    audit.log(user.getId(), "LOGGED_IN", "User", user.getId(), null);
                     String target = switch (user.getRole()) {
                         case CUSTOMER -> "/customer/home";
                         case OFFICER -> "/officer/home";
@@ -49,6 +61,10 @@ public class SecurityConfig {
                     response.sendRedirect(request.getContextPath() + "/login?" + q);
                 })
                 .permitAll())
+            .sessionManagement(session -> session
+                .maximumSessions(-1)                    // unlimited, but registered so they can be expired
+                .sessionRegistry(sessionRegistry)
+                .expiredUrl("/login?inactive"))
             .logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll())
             .exceptionHandling(ex -> ex.accessDeniedPage("/error/403"));
         return http.build();
