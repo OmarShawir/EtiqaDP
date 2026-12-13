@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Donation report', ~{::#page})}">
+<head><title>Donation report</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header">
+    <div><div class="ed-breadcrumb"><a th:href="@{/admin/causes}">Causes</a></div><h1>Donation report</h1></div>
+  </div>
+  <form class="row g-2 align-items-end mb-3" th:action="@{/admin/donations}" method="get">
+    <div class="col-sm-3"><label class="form-label" for="causeId">Cause</label>
+      <select class="form-select ed-input" id="causeId" name="causeId">
+        <option value="">All</option>
+        <option th:each="c : ${causes}" th:value="${c.id()}" th:text="${c.name()}" th:selected="${c.id() == causeId}">Cause</option>
+      </select></div>
+    <div class="col-sm-3"><label class="form-label" for="from">From</label>
+      <input class="form-control ed-input" type="date" id="from" name="from" th:value="${from}"></div>
+    <div class="col-sm-3"><label class="form-label" for="to">To</label>
+      <input class="form-control ed-input" type="date" id="to" name="to" th:value="${to}"></div>
+    <div class="col-sm-3"><button class="btn btn-outline-dark" type="submit">Apply</button>
+      <a class="btn btn-link" th:href="@{/admin/donations}">Reset</a></div>
+  </form>
+  <div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+      <div class="stat-label">Total donated</div><div class="h3"><span th:replace="~{fragments/money :: amount(${total})}"></span></div></div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+      <div class="stat-label">Number of donations</div><div class="h3" th:text="${rows.size()}">0</div></div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+      <div class="stat-label">Top cause</div><div class="h5" th:text="${topCause}">Cause</div></div></div></div>
+  </div>
+  <th:block th:if="${!rows.isEmpty()}">
+    <div class="card mb-3"><div class="card-body table-responsive">
+      <h2 class="h4">By cause</h2>
+      <table class="table mb-0">
+        <thead><tr><th>Cause</th><th>Count</th><th class="text-end">Total</th></tr></thead>
+        <tbody><tr th:each="t : ${byCause}">
+          <td th:text="${t.name()}">Cause</td><td th:text="${t.count()}">0</td>
+          <td class="text-end"><span th:replace="~{fragments/money :: amount(${t.total()})}"></span></td>
+        </tr></tbody>
+      </table>
+    </div></div>
+    <div class="card"><div class="card-body table-responsive">
+      <h2 class="h4">Donations</h2>
+      <table class="table mb-0">
+        <thead><tr><th>Date</th><th>Donor</th><th>Cause</th><th class="text-end">Amount</th></tr></thead>
+        <tbody><tr th:each="d : ${rows}">
+          <td th:text="${d.dateText()}">Date</td><td th:text="${d.donor()}">Donor</td><td th:text="${d.cause()}">Cause</td>
+          <td class="text-end"><span th:replace="~{fragments/money :: amount(${d.amount()})}"></span></td>
+        </tr></tbody>
+        <tfoot><tr><th colspan="3">Total</th><th class="text-end"><span th:replace="~{fragments/money :: amount(${total})}"></span></th></tr></tfoot>
+      </table>
+    </div></div>
+    <div th:replace="~{fragments/pagination :: bar(${page}, '/admin/donations')}"></div>
+  </th:block>
+  <th:block th:if="${rows.isEmpty()}"><div th:replace="~{fragments/empty :: block('bi-bar-chart', 'No donations found', 'Change the filters to see donations.')}"></div></th:block>
+</div>
+</body>
+</html>

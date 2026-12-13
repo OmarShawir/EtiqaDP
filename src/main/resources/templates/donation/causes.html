@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Causes', ~{::#page})}">
+<head><title>Causes</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header">
+    <h1>Donation causes</h1>
+    <div class="d-flex gap-2 flex-wrap">
+      <a class="btn btn-outline-dark" th:href="@{/admin/donations}">Donation report</a>
+      <a class="btn btn-outline-dark" th:href="@{/admin/notifications}">Notification log</a>
+      <a class="btn btn-primary" th:href="@{/admin/causes/new}">Add cause</a>
+    </div>
+  </div>
+  <form class="row g-2 align-items-end mb-3" th:action="@{/admin/causes}" method="get">
+    <div class="col-sm-3"><label class="form-label" for="status">Status</label>
+      <select class="form-select ed-input" id="status" name="status">
+        <option value="">All</option>
+        <option value="ACTIVE" th:selected="${status == 'ACTIVE'}">Active</option>
+        <option value="INACTIVE" th:selected="${status == 'INACTIVE'}">Inactive</option>
+      </select></div>
+    <div class="col-sm-3"><button class="btn btn-outline-dark" type="submit">Apply</button>
+      <a class="btn btn-link" th:href="@{/admin/causes}">Reset</a></div>
+  </form>
+  <div class="card" th:if="${!rows.isEmpty()}"><div class="card-body table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Name</th><th>Description</th><th>Status</th><th class="text-end">Total donated</th><th></th></tr></thead>
+      <tbody><tr th:each="row : ${rows}">
+        <td th:text="${row.cause().name()}">Name</td>
+        <td th:text="${#strings.abbreviate(row.cause().description(), 50)}">Description</td>
+        <td><span th:replace="~{fragments/badge :: status(${row.cause().status()})}"></span></td>
+        <td class="text-end"><span th:replace="~{fragments/money :: amount(${row.total()})}"></span></td>
+        <td><a th:href="@{/admin/causes/{id}/edit(id=${row.cause().id()})}">Edit</a></td>
+      </tr></tbody>
+    </table>
+  </div></div>
+  <div th:replace="~{fragments/pagination :: bar(${page}, '/admin/causes')}"></div>
+  <th:block th:if="${rows.isEmpty()}"><div th:replace="~{fragments/empty :: block('bi-heart', 'No causes found', 'Add a cause to start collecting donations.')}"></div></th:block>
+</div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Donation receipt', ~{::#page})}">
+<head><title>Donation receipt</title></head>
+<body>
+<div id="page">
+  <div class="card mx-auto" style="max-width:640px"><div class="card-body">
+    <h1 class="h2">Donation receipt</h1>
+    <dl class="row">
+      <dt class="col-sm-4 text-muted">Reference</dt><dd class="col-sm-8 font-monospace" th:text="${d.reference()}">DON-1</dd>
+      <dt class="col-sm-4 text-muted">Date</dt><dd class="col-sm-8" th:text="${d.dateText()}">Date</dd>
+      <dt class="col-sm-4 text-muted">Cause</dt><dd class="col-sm-8" th:text="${d.cause()}">Cause</dd>
+      <dt class="col-sm-4 text-muted">Amount</dt><dd class="col-sm-8"><span th:replace="~{fragments/money :: amount(${d.amount()})}"></span></dd>
+      <dt class="col-sm-4 text-muted">Donor</dt><dd class="col-sm-8" th:text="${d.donor()}">Donor</dd>
+    </dl>
+    <p class="small text-muted">This is a demo receipt. No real donation was made.</p>
+    <button type="button" class="btn btn-primary d-print-none" onclick="window.print()">Print</button>
+    <a class="btn btn-outline-dark d-print-none" th:href="@{/customer/donations}">Back to donations</a>
+  </div></div>
+</div>
+</body>
+</html>

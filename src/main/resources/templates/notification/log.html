@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Notification log', ~{::#page})}">
+<head><title>Notification log</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header">
+    <div><div class="ed-breadcrumb"><a th:href="@{/admin/causes}">Causes</a></div><h1>Notification log</h1></div>
+  </div>
+  <form class="row g-2 align-items-end mb-3" th:action="@{/admin/notifications}" method="get">
+    <div class="col-md-3"><label class="form-label" for="type">Type</label>
+      <select class="form-select ed-input" id="type" name="type">
+        <option value="">All</option>
+        <option th:each="t : ${types}" th:value="${t.name()}" th:text="${#strings.replace(t.name(), '_', ' ')}"
+                th:selected="${t.name() == type}">Type</option>
+      </select></div>
+    <div class="col-md-3"><label class="form-label" for="recipient">Recipient</label>
+      <input class="form-control ed-input" id="recipient" name="recipient" th:value="${recipient}"></div>
+    <div class="col-md-2"><label class="form-label" for="from">From</label>
+      <input class="form-control ed-input" type="date" id="from" name="from" th:value="${from}"></div>
+    <div class="col-md-2"><label class="form-label" for="to">To</label>
+      <input class="form-control ed-input" type="date" id="to" name="to" th:value="${to}"></div>
+    <div class="col-md-2"><button class="btn btn-outline-dark" type="submit">Apply</button>
+      <a class="btn btn-link" th:href="@{/admin/notifications}">Reset</a></div>
+  </form>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3" th:each="c : ${counts}"><div class="card h-100"><div class="card-body">
+      <div class="stat-label" th:text="${c.label()}">Type</div><div class="h3" th:text="${c.count()}">0</div>
+    </div></div></div>
+  </div>
+  <div class="card" th:if="${!rows.isEmpty()}"><div class="card-body table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>Date</th><th>Recipient</th><th>Type</th><th>Message</th><th>Read?</th></tr></thead>
+      <tbody><tr th:each="n : ${rows}">
+        <td th:text="${n.dateText()}">Date</td><td th:text="${n.recipient()}">Name</td><td th:text="${n.typeText()}">Type</td>
+        <td th:text="${n.message()}">Message</td><td th:text="${n.read()} ? 'Yes' : 'No'">No</td>
+      </tr></tbody>
+    </table>
+  </div></div>
+  <div th:replace="~{fragments/pagination :: bar(${page}, '/admin/notifications')}"></div>
+  <th:block th:if="${rows.isEmpty()}"><div th:replace="~{fragments/empty :: block('bi-bell', 'No notifications found', 'Change the filters to see notifications.')}"></div></th:block>
+</div>
+</body>
+</html>
