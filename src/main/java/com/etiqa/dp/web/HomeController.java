@@ -1,6 +1,11 @@
 package com.etiqa.dp.web;
 
+import com.etiqa.dp.audit.AuditLog;
+import com.etiqa.dp.audit.AuditService;
+import com.etiqa.dp.catalog.service.CatalogService;
 import com.etiqa.dp.common.security.CurrentUser;
+import com.etiqa.dp.user.model.Role;
+import com.etiqa.dp.user.service.UserService;
 import com.etiqa.dp.wallet.service.WalletService;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -18,9 +23,14 @@ public class HomeController {
 
     private final CurrentUser currentUser;
     private final WalletService wallets;
+    private final UserService users;
+    private final CatalogService catalog;
+    private final AuditService audit;
 
-    public HomeController(CurrentUser currentUser, WalletService wallets) {
-        this.currentUser = currentUser; this.wallets = wallets;
+    public HomeController(CurrentUser currentUser, WalletService wallets, UserService users,
+                          CatalogService catalog, AuditService audit) {
+        this.currentUser = currentUser; this.wallets = wallets; this.users = users;
+        this.catalog = catalog; this.audit = audit;
     }
 
     @GetMapping("/customer/home")
@@ -43,8 +53,21 @@ public class HomeController {
     @GetMapping("/officer/home")
     public String officerHome() { return "home/officer"; }
 
+    /** PG-06 Admin home (Omar). Withdrawals and causes stat cards are added by M6 and M8 when those modules exist. */
     @GetMapping("/admin/home")
-    public String adminHome() { return "home/admin"; }
+    public String adminHome(Model model) {
+        var byRole = users.countByRole();
+        model.addAttribute("activeUsers", users.activeUserCount());
+        model.addAttribute("customers", byRole.get(Role.CUSTOMER));
+        model.addAttribute("staff", byRole.get(Role.OFFICER) + byRole.get(Role.ADMIN));
+        model.addAttribute("activeProducts", catalog.activeProductCount());
+        model.addAttribute("activePolicies", catalog.activePolicyCount());
+        List<AuditLog> latest = audit.latest();
+        model.addAttribute("latestAudit", latest);
+        model.addAttribute("names", users.namesByIds(latest.stream().map(AuditLog::getActorId)
+                .filter(java.util.Objects::nonNull).collect(java.util.stream.Collectors.toSet())));
+        return "home/admin";
+    }
 
     // ---- errors (PG-07) ----
     @GetMapping("/error/403")

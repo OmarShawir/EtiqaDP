@@ -3,9 +3,69 @@
 <head><title>Admin home</title></head>
 <body>
 <div id="page">
-  <div class="ed-page-header"><div><h1>Hello, <span th:text="${currentUserName}">name</span></h1></div></div>
-  <!-- TODO PG-06 (Omar): counts and shortcuts -->
-  <div th:replace="~{fragments/empty :: block(&apos;bi-speedometer2&apos;, &apos;Admin home&apos;, &apos;Placeholder: Omar builds PG-06 here.&apos;)}"></div>
+  <!--/* PG-06 Admin home (Omar). M6 adds a "Pending withdrawals" card and M8 an "Active causes" card. */-->
+  <div class="ed-page-header"><div>
+    <h1>Hello, <span th:text="${currentUserName}">name</span></h1>
+    <p class="mb-0 text-muted">Users, products and the audit trail at a glance.</p>
+  </div>
+  <a class="btn btn-primary" th:href="@{/admin/users/new}">Create staff</a></div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-6 col-lg-3"><a class="card h-100 text-decoration-none" th:href="@{/admin/users(status='ACTIVE')}"><div class="card-body">
+      <div class="stat-label">Active users</div><div class="stat-value" th:text="${activeUsers}">0</div>
+      <div class="small text-muted" th:text="${customers} + ' customers, ' + ${staff} + ' staff'">hint</div>
+    </div></a></div>
+    <div class="col-6 col-lg-3"><a class="card h-100 text-decoration-none" th:href="@{/admin/users(role='CUSTOMER')}"><div class="card-body">
+      <div class="stat-label">Customer wallets</div><div class="stat-value" th:text="${customers}">0</div>
+      <div class="small text-muted">One wallet per customer</div>
+    </div></a></div>
+    <div class="col-6 col-lg-3"><a class="card h-100 text-decoration-none" th:href="@{/admin/products(status='ACTIVE')}"><div class="card-body">
+      <div class="stat-label">Active products</div><div class="stat-value" th:text="${activeProducts}">0</div>
+      <div class="small text-muted">Shown to customers</div>
+    </div></a></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
+      <div class="stat-label">Active policies</div><div class="stat-value" th:text="${activePolicies}">0</div>
+      <div class="small text-muted">Across all customers</div>
+    </div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card h-100"><div class="card-body">
+        <h2 class="h4">Shortcuts</h2>
+        <div class="d-grid gap-2">
+          <a class="btn btn-outline-dark justify-content-start" th:href="@{/admin/users}"><i class="bi bi-people me-2" aria-hidden="true"></i>Manage users</a>
+          <a class="btn btn-outline-dark justify-content-start" th:href="@{/admin/products}"><i class="bi bi-box me-2" aria-hidden="true"></i>Manage products</a>
+          <a class="btn btn-outline-dark justify-content-start" th:href="@{/admin/causes}"><i class="bi bi-heart me-2" aria-hidden="true"></i>Manage causes</a>
+          <a class="btn btn-outline-dark justify-content-start" th:href="@{/admin/audit}"><i class="bi bi-journal-text me-2" aria-hidden="true"></i>Audit log</a>
+          <a class="btn btn-outline-dark justify-content-start" th:href="@{/admin/mock-bank}"><i class="bi bi-bank me-2" aria-hidden="true"></i>Mock bank console</a>
+          <a class="btn btn-outline-dark justify-content-start" th:href="@{/officer/reconciliation}"><i class="bi bi-check2-square me-2" aria-hidden="true"></i>Reconciliation (view)</a>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card h-100">
+        <div class="card-body pb-0 d-flex justify-content-between align-items-baseline">
+          <h2 class="h4">Latest audit entries</h2><a th:href="@{/admin/audit}">View all</a>
+        </div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(latestAudit)}">
+          <table class="table">
+            <thead><tr><th>When</th><th>User</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr th:each="a : ${latestAudit}">
+                <td th:text="${#temporals.format(a.createdAt, 'd MMM, HH:mm')}">date</td>
+                <td th:text="${a.actorId != null and names.containsKey(a.actorId)} ? ${names.get(a.actorId)} : 'System'">Name</td>
+                <td th:text="${T(com.etiqa.dp.audit.AuditActions).label(a.action)}">Logged in</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-body" th:if="${#lists.isEmpty(latestAudit)}">
+          <div th:replace="~{fragments/empty :: block('bi-journal-text', 'No entries yet', 'Logins and account changes will appear here.')}"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 </body>
 </html>
