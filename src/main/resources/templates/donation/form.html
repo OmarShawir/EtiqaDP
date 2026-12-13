@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Donation', ~{::#page})}">
+<head><title>Donation</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header"><div>
+    <div class="ed-breadcrumb"><a th:href="@{/customer/donate}">Back to causes</a></div>
+    <h1 th:text="${cause.name()}">Cause</h1>
+    <p class="mb-0 text-muted" th:text="${cause.description()}">Description</p>
+  </div></div>
+  <div class="card mx-auto" style="max-width:640px"><div class="card-body">
+    <p>Available balance: <span th:replace="~{fragments/money :: amount(${balance})}"></span></p>
+    <form id="donationForm" th:action="@{/customer/donate/{id}(id=${cause.id()})}" th:object="${form}" method="post" novalidate>
+      <div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('*')}">Please fix the error below.</div>
+      <div th:replace="~{fragments/field :: moneyField('amount', 'Amount', 'Minimum RM 1.00')}"></div>
+      <div class="d-flex gap-2 flex-wrap mb-3">
+        <button type="button" class="btn btn-sm btn-outline-dark" data-amount="10.00">RM 10</button>
+        <button type="button" class="btn btn-sm btn-outline-dark" data-amount="20.00">RM 20</button>
+        <button type="button" class="btn btn-sm btn-outline-dark" data-amount="50.00">RM 50</button>
+        <button type="button" class="btn btn-sm btn-outline-dark" data-amount="100.00">RM 100</button>
+      </div>
+      <p class="small text-muted">Simulated payment. No real money moves.</p>
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#donateModal">Donate</button>
+
+    </form>
+  </div></div>
+
+  <!-- Outside the glass card, otherwise the backdrop covers the modal -->
+  <div class="modal fade" id="donateModal" tabindex="-1" aria-labelledby="donateModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content ed-modal">
+      <div class="modal-header border-0">
+        <h2 class="modal-title h4" id="donateModalTitle">Confirm donation?</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body pt-0" th:text="${'Your donation to ' + cause.name() + '.'}">Details</div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" form="donationForm" class="btn btn-primary">Confirm donation</button>
+      </div>
+    </div></div>
+  </div>
+  <script>
+    (function () {
+      const input = document.querySelector('#donationForm input[name="amount"]');
+      document.querySelectorAll('[data-amount]').forEach(b =>
+        b.addEventListener('click', () => input.value = b.dataset.amount));
+      document.getElementById('donateModal').addEventListener('show.bs.modal', () =>
+        document.getElementById('donateModalTitle').textContent = 'Donate RM ' + (input.value || '0.00') + '?');
+    })();
+  </script>
+</div>
+</body>
+</html>

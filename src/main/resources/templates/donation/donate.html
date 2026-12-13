@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Donate', ~{::#page})}">
+<head><title>Donate</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header">
+    <div><h1>Donate</h1><p class="mb-0 text-muted">Available balance: <span th:replace="~{fragments/money :: amount(${balance})}"></span></p></div>
+    <a class="btn btn-outline-dark" th:href="@{/customer/donations}">My donations</a>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-6" th:each="c : ${causes}"><div class="card h-100"><div class="card-body d-flex flex-column">
+      <h2 class="h4" th:text="${c.name()}">Cause</h2>
+      <p class="flex-grow-1" th:text="${c.description()}">Description</p>
+      <a class="btn btn-outline-dark align-self-start" th:href="@{/customer/donate/{id}(id=${c.id()})}">Donate</a>
+    </div></div></div>
+  </div>
+  <th:block th:if="${causes.isEmpty()}"><div th:replace="~{fragments/empty :: block('bi-heart', 'No causes are open', 'No causes are open for donations right now.')}"></div></th:block>
+</div>
+</body>
+</html>

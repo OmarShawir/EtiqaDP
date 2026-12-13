@@ -26,8 +26,19 @@ public class HomeController {
     @GetMapping("/customer/home")
     public String customerHome(Model model) {
         model.addAttribute("balance", wallets.getBalance(currentUser.id()));
+        // Phase 1 sample data (PG-04)
+        model.addAttribute("renewals", List.of(new Renewal(1L, "POL-1001 Family Takaful Plan", "28 Dec 2026")));
+        model.addAttribute("notices", List.of("Policy POL-1001 is due on 28 Dec 2026.",
+                "RM 200.00 cashback was added to your wallet."));
+        model.addAttribute("activity", List.of(
+                new Activity("Cashback payout", "9 Dec 2026", new java.math.BigDecimal("200.00"), "CREDIT"),
+                new Activity("Donation", "5 Dec 2026", new java.math.BigDecimal("10.00"), "DEBIT")));
         return "home/customer";
     }
+
+    public record Renewal(Long policyId, String policy, String due) { }
+
+    public record Activity(String description, String date, java.math.BigDecimal amount, String direction) { }
 
     @GetMapping("/officer/home")
     public String officerHome() { return "home/officer"; }

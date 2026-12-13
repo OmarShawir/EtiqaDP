@@ -3,13 +3,41 @@
 <head><title>Home</title></head>
 <body>
 <div id="page">
-  <div class="ed-page-header"><div><h1>Hello, <span th:text="${currentUserName}">name</span></h1></div></div>
-  <div class="card mb-4"><div class="card-body">
+  <div class="ed-page-header"><div><h1>Hello, <span th:text="${#strings.arraySplit(currentUserName, ' ')[0]}">name</span></h1></div></div>
+  <div class="card mb-3"><div class="card-body">
     <div class="stat-label">Available balance</div>
     <div class="display-number"><span th:replace="~{fragments/money :: amount(${balance})}"></span></div>
+    <a th:href="@{/customer/wallet}">View wallet</a>
   </div></div>
-  <!-- TODO PG-04 (Hosam): quick actions, upcoming renewals, recent notifications, recent activity -->
-  <div th:replace="~{fragments/empty :: block(&apos;bi-house&apos;, &apos;Customer home&apos;, &apos;Placeholder: Hosam builds PG-04 here.&apos;)}"></div>
+  <div class="d-flex gap-2 flex-wrap mb-3">
+    <a class="btn btn-primary" th:href="@{/customer/withdrawals/new}">Withdraw</a>
+    <a class="btn btn-outline-dark" th:href="@{/customer/reinvest/new}">Reinvest</a>
+    <a class="btn btn-outline-dark" th:href="@{/customer/donate}">Donate</a>
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+      <h2 class="h4">Upcoming renewals</h2>
+      <p class="text-muted" th:if="${renewals.isEmpty()}">No policy is due soon.</p>
+      <div class="d-flex justify-content-between align-items-center mb-2" th:each="r : ${renewals}">
+        <div><div th:text="${r.policy()}">Policy</div><div class="small text-muted" th:text="${'Due ' + r.due()}">Due</div></div>
+        <a class="btn btn-sm btn-outline-dark" th:href="@{/customer/reinvest/new(policyId=${r.policyId()})}">Renew</a>
+      </div>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+      <h2 class="h4">Recent notifications</h2>
+      <p class="text-muted" th:if="${notices.isEmpty()}">No notifications.</p>
+      <p class="mb-2" th:each="n : ${notices}" th:text="${n}">Notification</p>
+      <a th:href="@{/notifications}">View all</a>
+    </div></div></div>
+    <div class="col-12"><div class="card"><div class="card-body">
+      <h2 class="h4">Recent activity</h2>
+      <p class="text-muted" th:if="${activity.isEmpty()}">No transactions yet.</p>
+      <div class="d-flex justify-content-between mb-2" th:each="a : ${activity}">
+        <div th:text="${a.description() + ', ' + a.date()}">Activity</div>
+        <span th:replace="~{fragments/money :: signed(${a.amount()}, ${a.direction()})}"></span>
+      </div>
+    </div></div></div>
+  </div>
 </div>
 </body>
 </html>

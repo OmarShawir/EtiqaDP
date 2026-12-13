@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Review request', ~{::#page})}">
+<head><title>Review request</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header"><div>
+    <div class="ed-breadcrumb"><a th:href="@{/customer/reinvest}">Back to history</a></div>
+    <h1>Review request</h1>
+  </div></div>
+
+  <div class="row g-4">
+    <div class="col-lg-8"><div class="card"><div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-4 text-muted">Reference</dt><dd class="col-sm-8" th:text="${r.reference()}">RNW-1</dd>
+        <dt class="col-sm-4 text-muted">Item</dt><dd class="col-sm-8" th:text="${r.item()}">Policy</dd>
+        <dt class="col-sm-4 text-muted">Date</dt><dd class="col-sm-8" th:text="${r.dateText()}">1 Dec 2026</dd>
+        <dt class="col-sm-4 text-muted">Premium</dt>
+        <dd class="col-sm-8"><span th:replace="~{fragments/money :: amount(${r.amount()})}"></span></dd>
+        <th:block th:if="${r.status() == 'PENDING'}">
+          <dt class="col-sm-4 text-muted">Balance</dt>
+          <dd class="col-sm-8"><span th:replace="~{fragments/money :: amount(${balance})}"></span></dd>
+          <dt class="col-sm-4 text-muted">Remaining after</dt>
+          <dd class="col-sm-8"><span th:replace="~{fragments/money :: amount(${remaining})}"></span></dd>
+        </th:block>
+      </dl>
+    </div></div></div>
+
+    <div class="col-lg-4"><div class="card"><div class="card-body">
+      <p><span th:replace="~{fragments/badge :: status(${r.status()})}"></span></p>
+      <ul class="ed-timeline">
+        <li th:replace="~{fragments/timeline :: step('Requested', ${r.dateText()}, 'done')}"></li>
+        <th:block th:if="${r.status() == 'PENDING'}"><li th:replace="~{fragments/timeline :: step('Waiting for your confirmation', null, 'current')}"></li></th:block>
+        <th:block th:if="${r.status() == 'COMPLETED'}"><li th:replace="~{fragments/timeline :: step('Completed', null, 'done')}"></li></th:block>
+        <th:block th:if="${r.status() == 'CANCELLED'}"><li th:replace="~{fragments/timeline :: step('Cancelled', null, 'failed')}"></li></th:block>
+      </ul>
+
+      <div class="d-grid gap-2" th:if="${r.status() == 'PENDING'}">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#confirmModal">Confirm</button>
+        <a class="btn btn-outline-dark"
+           th:href="@{/customer/reinvest/new(editId=${r.id()}, policyId=${r.policyId()}, productId=${r.productId()})}">Edit</a>
+        <button class="btn btn-link text-danger" data-bs-toggle="modal" data-bs-target="#cancelModal">Cancel request</button>
+        <p class="small text-muted mb-0">Simulated payment. No real money moves.</p>
+      </div>
+      <a th:if="${r.status() == 'COMPLETED' and r.policyId() != null}" class="btn btn-outline-dark"
+         th:href="@{/customer/policies/{id}(id=${r.policyId()})}">View policy</a>
+    </div></div></div>
+  </div>
+
+  <th:block th:if="${r.status() == 'PENDING'}">
+    <div th:replace="~{fragments/confirm :: modal('confirmModal', ${confirmTitle}, ${r.item()}, '/customer/reinvest/' + ${r.id()} + '/confirm', 'Confirm', false)}"></div>
+    <div th:replace="~{fragments/confirm :: modal('cancelModal', 'Cancel this request?', ${r.item()}, '/customer/reinvest/' + ${r.id()} + '/cancel', 'Cancel request', true)}"></div>
+  </th:block>
+</div>
+</body>
+</html>

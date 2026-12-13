@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Renew or buy', ~{::#page})}">
+<head><title>Renew or buy</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header"><div>
+    <div class="ed-breadcrumb">Reinvest</div>
+    <h1>Renew or buy</h1>
+  </div></div>
+
+  <div class="card mx-auto" style="max-width:640px"><div class="card-body">
+    <p class="stat-label mb-1">Available balance</p>
+    <div class="display-number mb-3" id="balance" th:attr="data-value=${balance}">
+      <span th:replace="~{fragments/money :: amount(${balance})}"></span>
+    </div>
+
+    <form th:action="@{/customer/reinvest/new}" th:object="${form}" method="post" novalidate>
+      <input type="hidden" th:field="*{editId}">
+      <div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('*')}">Please fix the error below.</div>
+
+      <div class="card mb-3"><div class="card-body">
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="radio" th:field="*{choice}" value="RENEW">
+          <label class="form-check-label fw-bold" th:for="${#ids.prev('choice')}">Renew my policy</label>
+        </div>
+        <label class="visually-hidden" for="policyId">Policy</label>
+        <select class="form-select ed-input" th:field="*{policyId}"
+                th:classappend="${#fields.hasErrors('policyId')} ? 'is-invalid'">
+          <option value="">Choose a policy</option>
+          <option th:each="p : ${policies}" th:value="${p.id()}" th:attr="data-premium=${p.premium()}"
+                  th:text="${p.name() + ' (RM ' + p.premium() + ')'}">Policy</option>
+        </select>
+        <div class="ed-field-error" th:if="${#fields.hasErrors('policyId')}" th:errors="*{policyId}" role="alert">Error</div>
+      </div></div>
+
+      <div class="card mb-3"><div class="card-body">
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="radio" th:field="*{choice}" value="BUY">
+          <label class="form-check-label fw-bold" th:for="${#ids.prev('choice')}">Buy a product</label>
+        </div>
+        <label class="visually-hidden" for="productId">Product</label>
+        <select class="form-select ed-input" th:field="*{productId}"
+                th:classappend="${#fields.hasErrors('productId')} ? 'is-invalid'">
+          <option value="">Choose a product</option>
+          <option th:each="p : ${products}" th:value="${p.id()}" th:attr="data-premium=${p.premium()}"
+                  th:text="${p.name() + ' (RM ' + p.premium() + ')'}">Product</option>
+        </select>
+        <div class="ed-field-error" th:if="${#fields.hasErrors('productId')}" th:errors="*{productId}" role="alert">Error</div>
+      </div></div>
+
+      <p id="preview" class="mb-3" aria-live="polite"></p>
+      <button type="submit" id="reviewButton" class="btn btn-primary">Review request</button>
+      <a class="btn btn-outline-dark" th:href="@{/customer/reinvest}">Cancel</a>
+    </form>
+  </div></div>
+
+  <script>
+    // Preview only. The controller checks the balance again on the server.
+    (function () {
+      const balance = Number(document.getElementById('balance').dataset.value);
+      const preview = document.getElementById('preview');
+      const button = document.getElementById('reviewButton');
+      function update() {
+        const renew = document.querySelector('input[name="choice"]:checked').value === 'RENEW';
+        const select = document.getElementById(renew ? 'policyId' : 'productId');
+        const premium = Number(select.options[select.selectedIndex].dataset.premium || 0);
+        const left = balance - premium;
+        preview.textContent = !premium ? '' : left >= 0
+          ? 'Premium RM ' + premium.toFixed(2) + '. Balance after: RM ' + left.toFixed(2) + '.'
+          : 'Your balance is RM ' + (-left).toFixed(2) + ' short.';
+        button.disabled = premium > 0 && left < 0;
+      }
+      document.querySelectorAll('input[name="choice"], #policyId, #productId')
+        .forEach(el => el.addEventListener('change', update));
+      update();
+    })();
+  </script>
+</div>
+</body>
+</html>

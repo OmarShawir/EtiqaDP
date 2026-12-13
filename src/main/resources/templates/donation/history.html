@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Donation history', ~{::#page})}">
+<head><title>Donation history</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header">
+    <div><h1>Donation history</h1><p class="mb-0 text-muted">Total donated: <span th:replace="~{fragments/money :: amount(${total})}"></span></p></div>
+    <a class="btn btn-primary" th:href="@{/customer/donate}">Donate</a>
+  </div>
+  <form class="row g-2 align-items-end mb-3" th:action="@{/customer/donations}" method="get">
+    <div class="col-sm-3"><label class="form-label" for="causeId">Cause</label>
+      <select class="form-select ed-input" id="causeId" name="causeId">
+        <option value="">All</option>
+        <option th:each="c : ${causes}" th:value="${c.id()}" th:text="${c.name()}" th:selected="${c.id() == causeId}">Cause</option>
+      </select></div>
+    <div class="col-sm-3"><label class="form-label" for="from">From</label>
+      <input class="form-control ed-input" type="date" id="from" name="from" th:value="${from}"></div>
+    <div class="col-sm-3"><label class="form-label" for="to">To</label>
+      <input class="form-control ed-input" type="date" id="to" name="to" th:value="${to}"></div>
+    <div class="col-sm-3"><button class="btn btn-outline-dark" type="submit">Apply</button>
+      <a class="btn btn-link" th:href="@{/customer/donations}">Reset</a></div>
+  </form>
+  <div class="card" th:if="${!rows.isEmpty()}"><div class="card-body table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Date</th><th>Cause</th><th class="text-end">Amount</th><th>Reference</th><th></th></tr></thead>
+      <tbody><tr th:each="d : ${rows}">
+        <td th:text="${d.dateText()}">Date</td><td th:text="${d.cause()}">Cause</td>
+        <td class="text-end"><span th:replace="~{fragments/money :: amount(${d.amount()})}"></span></td>
+        <td class="font-monospace" th:text="${d.reference()}">DON-1</td>
+        <td><a th:href="@{/customer/donations/{id}(id=${d.id()})}">View receipt</a></td>
+      </tr></tbody>
+    </table>
+  </div></div>
+  <div th:replace="~{fragments/pagination :: bar(${page}, '/customer/donations')}"></div>
+  <th:block th:if="${rows.isEmpty()}"><div th:replace="~{fragments/empty :: block('bi-heart', 'No donations found', 'Your donations will appear here.')}"></div></th:block>
+</div>
+</body>
+</html>
