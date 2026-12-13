@@ -79,42 +79,60 @@ Architecture is layered: **Controller** (requests and navigation) -> **Service**
 
 ## 6. Getting started
 
+The team develops on **Windows**. Commands are given for **PowerShell** first; Git Bash, Linux and macOS use the same commands with `./mvnw` instead of `.\mvnw.cmd`. Maven does not need to be installed: the project ships the Maven Wrapper.
+
 ### Prerequisites
 
-- JDK 17 or newer
-- MySQL 8 running locally
-- Git
+| Tool | Windows install notes | Check |
+|---|---|---|
+| JDK 17 or newer | Eclipse Temurin 17 (MSI). In the installer, enable **Set JAVA_HOME variable**. | `java -version` |
+| MySQL 8 | MySQL Installer: choose **MySQL Server** and **MySQL Workbench**. Note the root password. The server runs as the Windows service `MySQL80`. | Workbench connects to `localhost:3306` |
+| Git | Git for Windows (includes Git Bash). | `git --version` |
+
+Open a **new** terminal after installing, so `java` and `JAVA_HOME` are picked up.
+
+One-time Git setting on Windows (keeps line endings consistent):
+
+```powershell
+git config --global core.autocrlf true
+```
 
 ### 1) Clone
 
-```bash
+```powershell
 git clone https://github.com/OmarShawir/EtiqaDP.git
 cd EtiqaDP
 ```
 
+Always run project commands from this folder (the one that contains `pom.xml`).
+
 ### 2) Create the local database user
 
-```bash
-sudo mysql
-```
+Open **MySQL Workbench** (connect as `root`) or the **MySQL 8.0 Command Line Client** from the Start menu. On Linux use `sudo mysql`. Then run:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS etiqadp;
 CREATE USER IF NOT EXISTS 'etiqa'@'localhost' IDENTIFIED BY 'etiqa123';
 GRANT ALL PRIVILEGES ON etiqadp.* TO 'etiqa'@'localhost';
 FLUSH PRIVILEGES;
-EXIT;
 ```
 
-These credentials are for **local development only**. Override them with the `DB_USER` and `DB_PASS` environment variables if you use different ones.
+These credentials are for **local development only**. If you use different ones, set them in the same terminal before running:
+
+```powershell
+$env:DB_USER = "myuser"
+$env:DB_PASS = "mypassword"
+```
+
+(Git Bash / Linux / macOS: `export DB_USER=myuser DB_PASS=mypassword`.)
 
 ### 3) Run
 
-```bash
-./mvnw spring-boot:run
-```
+| PowerShell (Windows) | Git Bash / Linux / macOS |
+|---|---|
+| `.\mvnw.cmd spring-boot:run` | `./mvnw spring-boot:run` |
 
-When you see `Started DpApplication`, open <http://localhost:8080>. The living component style guide is at <http://localhost:8080/styleguide>.
+The first run downloads Maven and the dependencies, so it takes a few minutes. When you see `Started DpApplication`, open <http://localhost:8080>. The living component style guide is at <http://localhost:8080/styleguide>. Stop the app with `Ctrl+C`.
 
 ### 4) Log in with a demo account (development only)
 
@@ -126,17 +144,19 @@ Created automatically when the database is empty. Password for all: `Etiqa@2026`
 | `officer1@etiqadp.test` / `officer2@etiqadp.test` | Officer |
 | `aisha@etiqadp.test` (RM 1,250.00), `daniel@etiqadp.test` (RM 300.00), `mei.ling@etiqadp.test` (RM 0.00) | Customer |
 
+Tip: use a normal window and a private window to be logged in as two users at once.
+
 ### 5) Run the tests
 
-```bash
-./mvnw test
-```
+| PowerShell (Windows) | Git Bash / Linux / macOS |
+|---|---|
+| `.\mvnw.cmd test` | `./mvnw test` |
 
-Tests use an in-memory H2 database (profile `test`), never your MySQL data.
+Tests use an in-memory H2 database (profile `test`), never your MySQL data. MySQL does not need to be running.
 
 ### Reset the local database
 
-If the schema gets into a bad state, or after a shared entity or enum changes, drop it and let the app recreate it and re-run the seeder:
+If the schema gets into a bad state, or after a shared entity or enum changes, run this in Workbench (or the MySQL client), then start the app again so it recreates the tables and re-runs the seeder:
 
 ```sql
 DROP DATABASE etiqadp;
@@ -146,10 +166,12 @@ DROP DATABASE etiqadp;
 
 | Symptom | Cause / fix |
 |---|---|
-| `Communications link failure` / `Connection refused` | MySQL is not running. Run `sudo systemctl start mysql`. |
-| `Access denied for user` | The `etiqa` user was not created, or `DB_USER` / `DB_PASS` are wrong. |
-| `Port 8080 already in use` | Stop the other process, or run with `--server.port=8081`. |
-| `git: not a git repository` | You are in the wrong folder. Work inside the cloned repo folder. |
+| `java` is not recognized / `JAVA_HOME not found` | JDK not installed or `JAVA_HOME` not set. Reinstall Temurin with **Set JAVA_HOME**, then open a new terminal. |
+| `Communications link failure` / `Connection refused` | MySQL is not running. Windows: open **Services**, start `MySQL80` (or run `net start MySQL80` in an Administrator terminal). Linux: `sudo systemctl start mysql`. |
+| `Access denied for user` | The `etiqa` user was not created (step 2), or `DB_USER` / `DB_PASS` are wrong. |
+| `Port 8080 already in use` | Windows: `netstat -ano \| findstr :8080`, then `taskkill /PID <pid> /F`. Or run on another port: `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8081"`. |
+| `not a git repository` / `no POM in this directory` | Wrong folder. `cd` into the cloned folder that contains `pom.xml`. |
+| `LF will be replaced by CRLF` warnings | Harmless. Set `core.autocrlf true` (see Prerequisites). |
 
 ---
 
