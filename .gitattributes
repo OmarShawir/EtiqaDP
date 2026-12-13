@@ -1,2 +1,16 @@
+# Normalise line endings: the repo stores LF, Windows checkouts get CRLF where safe.
+* text=auto
+
+# Shell scripts must stay LF or bash fails ("bad interpreter" / $'\r' errors).
 /mvnw text eol=lf
+*.sh  text eol=lf
+
+# Windows batch files need CRLF.
 *.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binary files: never touch.
+*.jar binary
+*.png binary
+*.jpg binary
+*.ico binary
