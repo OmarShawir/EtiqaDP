@@ -1,0 +1,15 @@
+# Shared foundations need the Team Leader's review.
+/src/main/java/com/etiqa/dp/common/                 @OmarShawir
+/src/main/resources/templates/layout/               @OmarShawir
+/src/main/resources/templates/fragments/            @OmarShawir
+/src/main/resources/static/css/                     @OmarShawir
+/docs/DESIGN.md                                     @OmarShawir
+/pom.xml                                            @OmarShawir
+/src/main/resources/application.properties          @OmarShawir
+
+# Module owner (see CONTRIBUTING.md section 7). The Team Leader co-reviews until
+# Najmeldeen's GitHub handle is added here.
+/src/main/java/com/etiqa/dp/wallet/                 @OmarShawir
+
+# Add teammates here once their GitHub handles are known, e.g.:
+# /src/main/java/com/etiqa/dp/wallet/               @OmarShawir @najmeldeen-handle
