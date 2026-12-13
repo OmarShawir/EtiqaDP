@@ -1,5 +1,6 @@
 package com.etiqa.dp.payout;
 
+import com.etiqa.dp.common.exception.NotFoundException;
 import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.List;
@@ -39,8 +40,7 @@ public class PayoutDemoData {
     public List<Payout> all() { return payouts; }
     public Payout byId(long id) {
         return payouts.stream().filter(p -> p.id() == id).findFirst()
-                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
-                        org.springframework.http.HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new NotFoundException("Payout not found"));
     }
     public List<Payout> pending() { return payouts.stream().filter(p -> p.status().equals("PENDING_REVIEW")).toList(); }
     public List<Payout> decisions() { return payouts.stream().filter(p -> !p.status().equals("DRAFT")).toList(); }

@@ -1,16 +1,22 @@
 package com.etiqa.dp.payout;
 
-import com.etiqa.dp.payout.PayoutDemoData.Payout;
+import com.etiqa.dp.common.exception.NotFoundException;
 import com.etiqa.dp.common.security.CurrentUser;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import com.etiqa.dp.payout.PayoutDemoData.Payout;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 @Controller
 public class PayoutController {
@@ -74,22 +80,45 @@ public class PayoutController {
     }
 
     @GetMapping("/customer/payouts")
-    public String customerPayouts(@RequestParam(defaultValue = "0") int page, Model model) {
+    public String customerPayouts(@RequestParam(required = false) String status,
+                                 @RequestParam(required = false) String from,
+                                 @RequestParam(required = false) String to,
+                                 @RequestParam(defaultValue = "0") int page,
+                                 Model model) {
+        LocalDate fromDate = parseDate(from);
+        LocalDate toDate = parseDate(to);
         var filtered = demo.all().stream()
                 .filter(p -> p.customer().equals(currentUser.get().getName()))
-                .filter(p -> !p.status().equals("DRAFT")).toList();
+                .filter(p -> !p.status().equals("DRAFT"))
+                .filter(p -> status == null || status.isBlank() || p.status().equals(status))
+                .filter(p -> fromDate == null || !payoutDate(p).isBefore(fromDate))
+                .filter(p -> toDate == null || !payoutDate(p).isAfter(toDate))
+                .toList();
         var payoutPage = new PageImpl<>(filtered, PageRequest.of(Math.max(page, 0), 2), filtered.size());
         model.addAttribute("payouts", payoutPage.getContent());
         model.addAttribute("page", payoutPage);
+        model.addAttribute("selectedStatus", status);
+        model.addAttribute("fromDate", from);
+        model.addAttribute("toDate", to);
         return "payout/customer-payouts";
     }
 
     @GetMapping("/customer/payouts/{id}")
     public String customerPayoutDetails(@PathVariable long id, Model model) {
-        model.addAttribute("payout", demo.byId(id));
-        if (!demo.byId(id).customer().equals(currentUser.get().getName())) {
-            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND);
+        Payout payout = demo.byId(id);
+        if (!payout.customer().equals(currentUser.get().getName())) {
+            throw new NotFoundException("Payout not found");
         }
+        model.addAttribute("payout", payout);
         return "payout/customer-payout-detail";
+    }
+
+    private LocalDate parseDate(String value) {
+        return value == null || value.isBlank() ? null : LocalDate.parse(value);
+    }
+
+    private LocalDate payoutDate(Payout payout) {
+        return LocalDateTime.parse(payout.createdAt(), DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH))
+                .toLocalDate();
     }
 }
