@@ -38,7 +38,7 @@ Admin creates a staff user, changes a role, suspends a wallet (debit now refused
 Officer runs the check: approved payouts match wallet credits. Show an exception and its details.
 
 ## Before each demo
-- [ ] Fresh database (drop schema `etiqadp`, start the app so the seeder runs)
-- [ ] `./mvnw test` passes
+- [ ] Fresh database (`DROP DATABASE etiqadp;` in MySQL Workbench, then start the app so the seeder runs)
+- [ ] `.\mvnw.cmd test` passes (Git Bash: `./mvnw test`)
 - [ ] Run scenarios A1-A14 from `requirements.md`
 - [ ] Both browsers ready, one logged in per role

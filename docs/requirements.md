@@ -279,7 +279,7 @@ stateDiagram-v2
 
 | ID | Requirement |
 |---|---|
-| NFR-POR-01 | Runs on Windows, Linux and macOS with JDK 17+ and MySQL 8, started with `./mvnw spring-boot:run`. |
+| NFR-POR-01 | Runs on Windows (the team's platform), Linux and macOS with JDK 17+ and MySQL 8, started with `.\mvnw.cmd spring-boot:run` on Windows or `./mvnw spring-boot:run` elsewhere. |
 | NFR-POR-02 | Works in current Chrome, Firefox and Edge. |
 | NFR-POR-03 | A clean clone plus the documented setup is enough to run the project. |
 
