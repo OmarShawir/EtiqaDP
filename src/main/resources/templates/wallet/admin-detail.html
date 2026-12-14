@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Wallet details', ~{::#page})}">
+<head><title>Wallet details</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header">
+    <div><div class="ed-breadcrumb">Admin / Wallet support</div><h1>Wallet details</h1></div>
+    <a class="btn btn-outline-dark" th:href="@{/admin/wallets}">Back to wallets</a>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="card mb-3"><div class="card-body">
+        <div class="fw-bold h5 mb-0" th:text="${w.customer()}">Name</div>
+        <div class="text-muted mb-3" th:text="${w.email()}">email</div>
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+          <div class="h2 fw-bold mb-0"><span th:replace="~{fragments/money :: amount(${w.balance()})}"></span></div>
+          <span th:replace="~{fragments/badge :: status(${w.status()})}"></span>
+        </div>
+      </div></div>
+
+      <div class="card" th:if="${!rows.isEmpty()}"><div class="card-body table-responsive">
+        <h2 class="h5">Transactions (read-only)</h2>
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Date</th><th>Description</th><th>Reference</th><th class="text-end">Amount</th><th class="text-end">Balance after</th></tr></thead>
+          <tbody>
+            <tr th:each="t : ${rows}">
+              <td th:text="${t.date()}">1 Dec 2026</td>
+              <td th:text="${t.description()}">Description</td>
+              <td><code th:text="${t.reference()}">REF-1</code></td>
+              <td class="text-end"><span th:replace="~{fragments/money :: signed(${t.amount()}, ${t.direction()})}"></span></td>
+              <td class="text-end"><span th:replace="~{fragments/money :: amount(${t.balanceAfter()})}"></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div></div>
+      <th:block th:if="${rows.isEmpty()}"><div th:replace="~{fragments/empty :: block('bi-receipt', 'No transactions yet.', 'This wallet has no activity.')}"></div></th:block>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card"><div class="card-body">
+        <h2 class="h5">Change status</h2>
+        <form id="statusForm" th:action="@{/admin/wallets/{id}/status(id=${w.id()})}" method="post">
+          <div class="mb-3">
+            <label class="form-label fw-bold" for="status">Status</label>
+            <select class="form-select ed-input" id="status" name="status">
+              <option th:each="s : ${ {'ACTIVE', 'SUSPENDED'} }" th:value="${s}"
+                      th:text="${#strings.capitalize(#strings.toLowerCase(s))}" th:selected="${s == w.status()}">Status</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold" for="reason">Reason (required)</label>
+            <textarea class="form-control ed-input" id="reason" name="reason" rows="3" required></textarea>
+          </div>
+          <button type="button" class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#statusModal">Change status</button>
+        </form>
+        <p class="small text-muted mt-3 mb-0">Staff cannot edit a balance or delete transactions. Status changes are audited.</p>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content ed-modal">
+        <div class="modal-header border-0">
+          <h2 class="modal-title h4" id="statusModalTitle">Change wallet status?</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body pt-0">The new status takes effect immediately and is recorded in the audit log.</div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" autofocus>Cancel</button>
+          <button type="submit" form="statusForm" class="btn btn-primary">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

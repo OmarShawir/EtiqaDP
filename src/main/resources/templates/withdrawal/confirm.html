@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Confirm withdrawal', ~{::#page})}">
+<head><title>Confirm withdrawal</title></head>
+<body>
+<div id="page">
+  <div class="ed-page-header">
+    <div><div class="ed-breadcrumb">Withdraw</div><h1>Confirm withdrawal</h1></div>
+  </div>
+  <div class="card"><div class="card-body">
+    <dl class="row mb-3">
+      <dt class="col-sm-4">Amount</dt>
+      <dd class="col-sm-8"><span th:replace="~{fragments/money :: amount(${amount})}"></span></dd>
+      <dt class="col-sm-4">Bank account</dt>
+      <dd class="col-sm-8" th:text="${account.bank() + ' ' + account.masked()}">Bank</dd>
+      <dt class="col-sm-4">Balance after</dt>
+      <dd class="col-sm-8"><span th:replace="~{fragments/money :: amount(${balanceAfter})}"></span></dd>
+      <dt class="col-sm-4">Fee</dt>
+      <dd class="col-sm-8">RM&nbsp;0.00</dd>
+    </dl>
+    <p class="text-muted">Simulated payment. No real money moves.</p>
+    <form th:action="@{/customer/withdrawals/confirm}" method="post"
+          onsubmit="this.querySelector('button[type=submit]').disabled = true;">
+      <input type="hidden" name="accountId" th:value="${account.id()}">
+      <input type="hidden" name="amount" th:value="${amount.toPlainString()}">
+      <button class="btn btn-primary" type="submit">Confirm withdrawal</button>
+      <a class="btn btn-outline-dark" th:href="@{/customer/withdrawals/new(accountId=${account.id()}, amount=${amount.toPlainString()})}">Back</a>
+    </form>
+  </div></div>
+</div>
+</body>
+</html>
